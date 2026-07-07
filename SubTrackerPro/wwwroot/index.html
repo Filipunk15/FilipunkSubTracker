@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>SubTracker Pro</title>
+    <base href="/" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#6366f1" />
+    <meta name="description" content="Sledujte všechna předplatná na jednom místě. Nikdy nezmeškejte platbu." />
+
+    <!-- PWA / Apple -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SubTracker Pro" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+
+    <!-- OG -->
+    <meta property="og:title" content="SubTracker Pro" />
+    <meta property="og:description" content="Předplatná pod plnou kontrolou" />
+    <meta property="og:type" content="website" />
+</head>
+<body>
+    <div id="app">
+        <div class="splash-screen">
+            <div class="splash-logo">
+                <div class="splash-mark">S</div>
+                <div class="splash-title">SubTracker<span>Pro</span></div>
+            </div>
+            <div class="splash-loader">
+                <div class="splash-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        Nastala neočekávaná chyba.
+        <a href="">Reload</a>
+        <a class="dismiss">✕</a>
+    </div>
+
+    <script>
+        window.stp = {
+            hash: async function (input) {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(input + "stp_v2_salt");
+                const buf  = await crypto.subtle.digest("SHA-256", data);
+                return Array.from(new Uint8Array(buf))
+                    .map(b => b.toString(16).padStart(2, "0")).join("");
+            },
+            getNotifPermission: function () {
+                if (!("Notification" in window)) return "unsupported";
+                return Notification.permission;
+            },
+            requestNotifPermission: async function () {
+                if (!("Notification" in window)) return "unsupported";
+                return await Notification.requestPermission();
+            },
+            notify: function (title, body) {
+                if (Notification.permission !== "granted") return;
+                if ("serviceWorker" in navigator) {
+                    navigator.serviceWorker.ready.then(reg =>
+                        reg.showNotification(title, {
+                            body,
+                            icon: "/icon.svg",
+                            badge: "/icon.svg",
+                            vibrate: [150, 75, 150],
+                            tag: "stp-payment"
+                        })
+                    ).catch(() => new Notification(title, { body, icon: "/icon.svg" }));
+                } else {
+                    new Notification(title, { body, icon: "/icon.svg" });
+                }
+            }
+        };
+
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("service-worker.js").catch(console.warn);
+        }
+    </script>
+
+    <script src="_framework/blazor.webassembly.js"></script>
+</body>
+</html>

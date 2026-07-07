@@ -1,0 +1,32 @@
+{
+  "name": "SubTracker Pro – Správce předplatných",
+  "short_name": "SubTracker Pro",
+  "description": "Sledujte všechna předplatná na jednom místě. Nikdy nezmeškejte platbu.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#06080f",
+  "theme_color": "#6366f1",
+  "orientation": "portrait-primary",
+  "lang": "cs",
+  "categories": ["finance", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Přehled",
+      "url": "/dashboard",
+      "description": "Zobrazit přehled plateb"
+    },
+    {
+      "name": "Přidat předplatné",
+      "url": "/add",
+      "description": "Rychle přidat nové předplatné"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+@page "/register"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@inject AuthService Auth
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
+
+<PageTitle>Registrace – SubTracker Pro</PageTitle>
+
+<div class="auth-page">
+    <div class="auth-left">
+        <div class="auth-left__content">
+            <a href="/" class="topnav__brand auth-brand">
+                <div class="brand-mark">S</div>
+                <span>SubTracker<em>Pro</em></span>
+            </a>
+            <div class="auth-features">
+                <div class="af-item"><span class="af-check">✓</span> Neomezený počet předplatných</div>
+                <div class="af-item"><span class="af-check">✓</span> Push notifikace na každou platbu</div>
+                <div class="af-item"><span class="af-check">✓</span> Offline přístup jako PWA</div>
+                <div class="af-item"><span class="af-check">✓</span> Data pouze ve vašem prohlížeči</div>
+                <div class="af-item"><span class="af-check">✓</span> Navždy zdarma</div>
+            </div>
+            <div class="auth-orb auth-orb--1"></div>
+            <div class="auth-orb auth-orb--2"></div>
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-card">
+            <div class="auth-card__header">
+                <h1>Vytvořit účet</h1>
+                <p>Začněte sledovat svá předplatná zdarma</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(error))
+            {
+                <div class="auth-error">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-9v4H9V9h2zm0-2V5H9v2h2z"/></svg>
+                    @error
+                </div>
+            }
+
+            <form @onsubmit="DoRegister" class="auth-form">
+                <div class="field">
+                    <label>Uživatelské jméno</label>
+                    <input type="text" @bind="username" placeholder="Jan Novák" autocomplete="name" />
+                </div>
+                <div class="field">
+                    <label>E-mail</label>
+                    <input type="email" @bind="email" placeholder="vas@email.cz" autocomplete="email" />
+                </div>
+                <div class="field">
+                    <label>Heslo <span class="field__hint">min. 6 znaků</span></label>
+                    <div class="password-wrap">
+                        <input type="@(showPw ? "text" : "password")" @bind="password"
+                               placeholder="••••••••" autocomplete="new-password" />
+                        <button type="button" class="pw-toggle" @onclick="() => showPw = !showPw">
+                            @(showPw ? "Skrýt" : "Zobrazit")
+                        </button>
+                    </div>
+                    @if (password.Length > 0)
+                    {
+                        <div class="pw-strength">
+                            <div class="pw-strength__bar @GetPwClass()"></div>
+                            <span>@GetPwLabel()</span>
+                        </div>
+                    }
+                </div>
+                <button type="submit" class="btn-cta btn-cta--full" disabled="@loading">
+                    @if (loading)
+                    {
+                        <span class="btn-spinner"></span>
+                    }
+                    else
+                    {
+                        <span>Vytvořit účet →</span>
+                    }
+                </button>
+                <p class="auth-terms">
+                    Registrací souhlasíte s podmínkami použití.
+                    Vaše data zůstávají pouze v tomto prohlížeči.
+                </p>
+            </form>
+
+            <div class="auth-card__footer">
+                Již máte účet?
+                <a href="/login">Přihlásit se</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string username = "";
+    private string email    = "";
+    private string password = "";
+    private string? error;
+    private bool loading;
+    private bool showPw;
+
+    private async Task DoRegister()
+    {
+        error   = null;
+        loading = true;
+        var (ok, err) = await Auth.RegisterAsync(username, email, password);
+        if (ok)
+        {
+            AuthState.Refresh();
+            Nav.NavigateTo("/dashboard", forceLoad: true);
+        }
+        else
+        {
+            error   = err;
+            loading = false;
+        }
+    }
+
+    private string GetPwClass() => password.Length switch
+    {
+        < 6  => "pw-strength__bar--weak",
+        < 10 => "pw-strength__bar--ok",
+        _    => "pw-strength__bar--strong"
+    };
+
+    private string GetPwLabel() => password.Length switch
+    {
+        < 6  => "Slabé",
+        < 10 => "Dobré",
+        _    => "Silné"
+    };
+}

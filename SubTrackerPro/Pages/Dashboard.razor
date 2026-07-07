@@ -1,0 +1,226 @@
+@page "/dashboard"
+@attribute [Authorize]
+@inject SubscriptionService Subs
+@inject NotificationService Notif
+@inject AuthService Auth
+
+<PageTitle>Přehled – SubTracker Pro</PageTitle>
+
+<div class="page">
+    <div class="page__header">
+        <div>
+            <h1>Přehled</h1>
+            <p class="page__sub">@DateTime.Today.ToString("dddd, d. MMMM yyyy", new System.Globalization.CultureInfo("cs-CZ"))</p>
+        </div>
+        @if (notifPermission != "granted")
+        {
+            <button class="btn-notif" @onclick="RequestNotif">
+                <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a6 6 0 00-6 6v3l-1.293 1.293A1 1 0 003 14h14a1 1 0 00.707-1.707L16 11V8a6 6 0 00-6-6zm0 18a2 2 0 002-2H8a2 2 0 002 2z"/></svg>
+                Zapnout notifikace
+            </button>
+        }
+    </div>
+
+    <!-- KPI cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card kpi-card--accent">
+            <div class="kpi-label">Měsíčně celkem</div>
+            <div class="kpi-value">@totalMonthly.ToString("N0") <span>@mainCurrency</span></div>
+            <div class="kpi-sub">@(totalYearly.ToString("N0")) @mainCurrency ročně</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Aktivní předplatná</div>
+            <div class="kpi-value">@activeCount</div>
+            <div class="kpi-sub">sledovaných služeb</div>
+        </div>
+        <div class="kpi-card @(weekCount > 0 ? "kpi-card--warn" : "")">
+            <div class="kpi-label">Platby tento týden</div>
+            <div class="kpi-value">@weekCount</div>
+            <div class="kpi-sub">@weekTotal.ToString("N0") @mainCurrency celkem</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Platby tento měsíc</div>
+            <div class="kpi-value">@monthCount</div>
+            <div class="kpi-sub">@monthTotal.ToString("N0") @mainCurrency celkem</div>
+        </div>
+    </div>
+
+    <!-- Two columns -->
+    <div class="dash-cols">
+        <div class="dash-col">
+
+            @if (overdue.Any())
+            {
+                <section class="dash-section">
+                    <div class="dash-section__hd dash-section__hd--danger">
+                        <span>⚠ Po splatnosti</span>
+                        <span class="section-count">@overdue.Count</span>
+                    </div>
+                    <div class="event-list">
+                        @foreach (var s in overdue)
+                        {
+                            <div class="event-row event-row--overdue">
+                                <div class="event-dot" style="background: @s.Color"></div>
+                                <div class="event-info">
+                                    <span class="event-name">@s.Name</span>
+                                    <span class="event-cat">@s.Category</span>
+                                </div>
+                                <div class="event-right">
+                                    <span class="event-amount">@s.Amount.ToString("N0") @s.Currency</span>
+                                    <span class="chip chip--danger">@Math.Abs(s.DaysUntilNextBilling) d. zpět</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+
+            <section class="dash-section">
+                <div class="dash-section__hd">
+                    <span>Příštích 7 dní</span>
+                    <span class="section-count">@upcoming7.Count</span>
+                </div>
+                @if (upcoming7.Any())
+                {
+                    <div class="event-list">
+                        @foreach (var s in upcoming7)
+                        {
+                            <div class="event-row">
+                                <div class="event-dot" style="background: @s.Color"></div>
+                                <div class="event-info">
+                                    <span class="event-name">@s.Name</span>
+                                    <span class="event-cat">@s.Category · @s.NextBillingDate.ToString("d. M.")</span>
+                                </div>
+                                <div class="event-right">
+                                    <span class="event-amount">@s.Amount.ToString("N0") @s.Currency</span>
+                                    <span class="chip @DayChip(s.DaysUntilNextBilling)">@DayLabel(s.DaysUntilNextBilling)</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-row">
+                        <span>🎉</span> Žádné platby v příštích 7 dnech
+                    </div>
+                }
+            </section>
+
+            <section class="dash-section">
+                <div class="dash-section__hd">
+                    <span>Za 8–30 dní</span>
+                    <span class="section-count">@upcoming30only.Count</span>
+                </div>
+                @if (upcoming30only.Any())
+                {
+                    <div class="event-list">
+                        @foreach (var s in upcoming30only)
+                        {
+                            <div class="event-row">
+                                <div class="event-dot" style="background: @s.Color"></div>
+                                <div class="event-info">
+                                    <span class="event-name">@s.Name</span>
+                                    <span class="event-cat">@s.BillingCycleLabel</span>
+                                </div>
+                                <div class="event-right">
+                                    <span class="event-amount">@s.Amount.ToString("N0") @s.Currency</span>
+                                    <span class="chip">@s.NextBillingDate.ToString("d. M.")</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-row">Žádné další platby tento měsíc</div>
+                }
+            </section>
+        </div>
+
+        <div class="dash-col">
+            @if (byCategory.Any())
+            {
+                <section class="dash-section">
+                    <div class="dash-section__hd">
+                        <span>Výdaje podle kategorie</span>
+                    </div>
+                    <div class="cat-chart">
+                        @foreach (var kv in byCategory.OrderByDescending(x => x.Value))
+                        {
+                            var pct = totalMonthly > 0 ? (double)(kv.Value / totalMonthly) * 100 : 0;
+                            <div class="cat-row">
+                                <div class="cat-row__top">
+                                    <span class="cat-name">@kv.Key</span>
+                                    <span class="cat-amount">@kv.Value.ToString("N0") @mainCurrency</span>
+                                </div>
+                                <div class="cat-track">
+                                    <div class="cat-fill" style="width: @(pct.ToString("F0"))%"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+
+            <section class="dash-section">
+                <div class="dash-section__hd">
+                    <span>Rychlé akce</span>
+                </div>
+                <div class="quick-actions">
+                    <a href="/add" class="qa-btn">
+                        <span class="qa-icon">➕</span>
+                        <span>Přidat předplatné</span>
+                    </a>
+                    <a href="/subscriptions" class="qa-btn">
+                        <span class="qa-icon">📋</span>
+                        <span>Všechna předplatná</span>
+                    </a>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Subscription> upcoming7     = new();
+    private List<Subscription> upcoming30only = new();
+    private List<Subscription> overdue       = new();
+    private Dictionary<string, decimal> byCategory = new();
+    private decimal totalMonthly, totalYearly, weekTotal, monthTotal;
+    private int activeCount, weekCount, monthCount;
+    private string mainCurrency   = "CZK";
+    private string notifPermission = "default";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var upcoming30 = await Subs.GetUpcomingAsync(30);
+        upcoming7      = await Subs.GetUpcomingAsync(7);
+        upcoming30only = upcoming30.Where(s => s.DaysUntilNextBilling > 7).ToList();
+        overdue        = await Subs.GetOverdueAsync();
+        byCategory     = await Subs.GetByCategoryAsync();
+        totalMonthly   = await Subs.GetTotalMonthlyAsync();
+        totalYearly    = totalMonthly * 12;
+        var active     = await Subs.GetActiveAsync();
+        activeCount    = active.Count;
+        weekCount      = upcoming7.Count;
+        weekTotal      = upcoming7.Sum(s => s.Amount);
+        monthCount     = upcoming30.Count;
+        monthTotal     = upcoming30.Sum(s => s.Amount);
+        mainCurrency   = active.GroupBy(s => s.Currency)
+                               .OrderByDescending(g => g.Count())
+                               .FirstOrDefault()?.Key ?? "CZK";
+        notifPermission = await Notif.GetPermissionAsync();
+        await Notif.NotifyUpcomingAsync(upcoming7);
+    }
+
+    private async Task RequestNotif()
+    {
+        notifPermission = await Notif.RequestPermissionAsync();
+        if (notifPermission == "granted")
+            await Notif.NotifyUpcomingAsync(upcoming7);
+    }
+
+    private string DayLabel(int d) => d switch { 0 => "Dnes", 1 => "Zítra", _ => $"Za {d} dní" };
+    private string DayChip(int d)  => d switch { 0 => "chip--danger", 1 => "chip--warn", _ => "" };
+}

@@ -1,0 +1,162 @@
+@page "/subscriptions"
+@attribute [Authorize]
+@inject SubscriptionService Subs
+@inject NavigationManager Nav
+
+<PageTitle>Předplatná – SubTracker Pro</PageTitle>
+
+<div class="page">
+    <div class="page__header">
+        <div>
+            <h1>Předplatná</h1>
+            <p class="page__sub">@subscriptions.Count(s => s.IsActive) aktivních · @subscriptions.Count celkem</p>
+        </div>
+        <a href="/add" class="btn-cta btn-cta--sm">+ Přidat</a>
+    </div>
+
+    <div class="filter-bar">
+        <div class="search-wrap">
+            <svg class="search-ico" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+            </svg>
+            <input type="text" placeholder="Hledat předplatné..." @bind="q" @bind:event="oninput" />
+        </div>
+        <select @bind="filterCat" class="filter-select">
+            <option value="">Všechny kategorie</option>
+            @foreach (var c in AllCats) { <option value="@c">@c</option> }
+        </select>
+        <select @bind="filterActive" class="filter-select">
+            <option value="">Vše</option>
+            <option value="active">Aktivní</option>
+            <option value="inactive">Neaktivní</option>
+        </select>
+    </div>
+
+    @if (filtered.Any())
+    {
+        <div class="sub-grid">
+            @foreach (var s in filtered)
+            {
+                <div class="scard" style="--c: @s.Color">
+                    <div class="scard__stripe"></div>
+                    @if (!s.IsActive)
+                    {
+                        <div class="scard__inactive">Neaktivní</div>
+                    }
+                    <div class="scard__top">
+                        <div class="scard__name">@s.Name</div>
+                        <div class="scard__cat">@s.Category</div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(s.Description))
+                    {
+                        <div class="scard__desc">@s.Description</div>
+                    }
+                    <div class="scard__price">
+                        <span class="scard__amount">@s.Amount.ToString("N0")</span>
+                        <span class="scard__currency">@s.Currency</span>
+                        <span class="scard__period">/ @s.BillingCycleLabel</span>
+                    </div>
+                    <div class="scard__footer">
+                        <div class="scard__next">
+                            <span>Příští:</span>
+                            <strong>@s.NextBillingDate.ToString("d. M. yyyy")</strong>
+                            <span class="chip @DayChip(s.DaysUntilNextBilling)">@DayLabel(s.DaysUntilNextBilling)</span>
+                        </div>
+                        <div class="scard__actions">
+                            <button class="icon-btn" @onclick='() => Nav.NavigateTo($"/edit/{s.Id}")' title="Upravit">
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M11.5 2.5l2 2L5 13H3v-2L11.5 2.5z"/>
+                                </svg>
+                            </button>
+                            <button class="icon-btn icon-btn--danger" @onclick="() => confirmDelete = s" title="Smazat">
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M2 4h12M5 4V2h6v2M6 7v5M10 7v5M3 4l1 9h8l1-9"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else if (subscriptions.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <p>Žádné výsledky pro „@q"</p>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>Zatím žádná předplatná</h3>
+            <p>Přidejte první předplatné a začněte sledovat výdaje</p>
+            <a href="/add" class="btn-cta btn-cta--sm">+ Přidat první předplatné</a>
+        </div>
+    }
+</div>
+
+@if (confirmDelete != null)
+{
+    <div class="modal-back" @onclick="() => confirmDelete = null">
+        <div class="modal" @onclick:stopPropagation>
+            <div class="modal__icon modal__icon--danger">🗑️</div>
+            <h3>Smazat předplatné?</h3>
+            <p>Opravdu smazat <strong>@confirmDelete.Name</strong>? Tuto akci nelze vzít zpět.</p>
+            <div class="modal__actions">
+                <button class="btn-secondary" @onclick="() => confirmDelete = null">Zrušit</button>
+                <button class="btn-danger" @onclick="DoDelete">Ano, smazat</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<Subscription> subscriptions = new();
+    private Subscription? confirmDelete;
+    private string q            = "";
+    private string filterCat    = "";
+    private string filterActive = "";
+
+    private static readonly List<string> AllCats =
+        new() { "Streaming", "Software", "Cloud", "Gaming", "Hudba", "Zprávy", "Fitness", "Ostatní" };
+
+    private IEnumerable<Subscription> filtered => subscriptions
+        .Where(s => string.IsNullOrEmpty(q) ||
+                    s.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    (s.Description?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false))
+        .Where(s => string.IsNullOrEmpty(filterCat) || s.Category == filterCat)
+        .Where(s => filterActive switch
+        {
+            "active"   => s.IsActive,
+            "inactive" => !s.IsActive,
+            _          => true
+        });
+
+    protected override async Task OnInitializedAsync() =>
+        subscriptions = await Subs.GetAllAsync();
+
+    private async Task DoDelete()
+    {
+        if (confirmDelete == null) return;
+        await Subs.DeleteAsync(confirmDelete.Id);
+        subscriptions = await Subs.GetAllAsync();
+        confirmDelete = null;
+    }
+
+    private string DayLabel(int d) => d switch
+    {
+        < 0 => $"{Math.Abs(d)}d. zpět",
+        0   => "Dnes",
+        1   => "Zítra",
+        _   => $"Za {d}d."
+    };
+    private string DayChip(int d) => d switch
+    {
+        < 0 => "chip--danger",
+        0   => "chip--danger",
+        1   => "chip--warn",
+        _   => ""
+    };
+}

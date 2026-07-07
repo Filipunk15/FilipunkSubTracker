@@ -1,0 +1,108 @@
+@page "/login"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@inject AuthService Auth
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
+
+<PageTitle>Přihlášení – SubTracker Pro</PageTitle>
+
+<div class="auth-page">
+    <div class="auth-left">
+        <div class="auth-left__content">
+            <a href="/" class="topnav__brand auth-brand">
+                <div class="brand-mark">S</div>
+                <span>SubTracker<em>Pro</em></span>
+            </a>
+            <blockquote class="auth-quote">
+                „Konečně vím, co každý měsíc platím. SubTracker Pro mi ušetřil přes 800 Kč měsíčně
+                tím, že jsem zjistil, že platím za služby, které ani nepoužívám."
+            </blockquote>
+            <div class="auth-quote__author">
+                <div class="aq-avatar">MN</div>
+                <div>
+                    <div class="aq-name">Martin Novák</div>
+                    <div class="aq-role">Freelance vývojář</div>
+                </div>
+            </div>
+            <div class="auth-orb auth-orb--1"></div>
+            <div class="auth-orb auth-orb--2"></div>
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="auth-card">
+            <div class="auth-card__header">
+                <h1>Vítejte zpět</h1>
+                <p>Přihlaste se ke svému účtu</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(error))
+            {
+                <div class="auth-error">
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-9v4H9V9h2zm0-2V5H9v2h2z"/></svg>
+                    @error
+                </div>
+            }
+
+            <form @onsubmit="DoLogin" class="auth-form">
+                <div class="field">
+                    <label>E-mail</label>
+                    <input type="email" @bind="email" placeholder="vas@email.cz" autocomplete="email" />
+                </div>
+                <div class="field">
+                    <label>Heslo</label>
+                    <div class="password-wrap">
+                        <input type="@(showPw ? "text" : "password")" @bind="password"
+                               placeholder="••••••••" autocomplete="current-password" />
+                        <button type="button" class="pw-toggle" @onclick="() => showPw = !showPw">
+                            @(showPw ? "Skrýt" : "Zobrazit")
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-cta btn-cta--full" disabled="@loading">
+                    @if (loading)
+                    {
+                        <span class="btn-spinner"></span>
+                    }
+                    else
+                    {
+                        <span>Přihlásit se →</span>
+                    }
+                </button>
+            </form>
+
+            <div class="auth-card__footer">
+                Nemáte účet?
+                <a href="/register">Zaregistrujte se zdarma</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    private string email    = "";
+    private string password = "";
+    private string? error;
+    private bool loading;
+    private bool showPw;
+
+    private async Task DoLogin()
+    {
+        error   = null;
+        loading = true;
+        var (ok, err) = await Auth.LoginAsync(email, password);
+        if (ok)
+        {
+            AuthState.Refresh();
+            Nav.NavigateTo(ReturnUrl ?? "/dashboard", forceLoad: true);
+        }
+        else
+        {
+            error   = err;
+            loading = false;
+        }
+    }
+}

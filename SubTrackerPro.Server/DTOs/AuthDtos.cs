@@ -1,0 +1,39 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace SubTrackerPro.Server.DTOs;
+
+public class RegisterRequest
+{
+    [Required] [MaxLength(100)]
+    public string Username { get; set; } = "";
+
+    [Required] [EmailAddress] [MaxLength(200)]
+    public string Email { get; set; } = "";
+
+    [Required] [MinLength(6)] [MaxLength(128)]
+    public string Password { get; set; } = "";
+}
+
+public class LoginRequest
+{
+    [Required] [EmailAddress]
+    public string Email { get; set; } = "";
+
+    [Required]
+    public string Password { get; set; } = "";
+}
+
+public class AuthResponse
+{
+    public string UserId   { get; set; } = "";
+    public string Username { get; set; } = "";
+    public string Email    { get; set; } = "";
+    public string Plan     { get; set; } = "";
+    public string Token    { get; set; } = "";
+}
+
+public class ErrorResponse
+{
+    public string Error { get; set; } = "";
+    public ErrorResponse(string error) => Error = error;
+}

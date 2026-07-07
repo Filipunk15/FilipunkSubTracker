@@ -1,0 +1,156 @@
+@page "/add"
+@page "/edit/{Id:guid}"
+@attribute [Authorize]
+@inject SubscriptionService Subs
+@inject NavigationManager Nav
+
+<PageTitle>@(isNew ? "Přidat předplatné" : "Upravit předplatné") – SubTracker Pro</PageTitle>
+
+<div class="page page--narrow">
+    <div class="page__header">
+        <div>
+            <h1>@(isNew ? "Nové předplatné" : "Upravit předplatné")</h1>
+            <p class="page__sub">@(isNew ? "Přidejte novou opakující se platbu" : model.Name)</p>
+        </div>
+        <a href="/subscriptions" class="btn-secondary">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M10 12L6 8l4-4"/>
+            </svg>
+            Zpět
+        </a>
+    </div>
+
+    <div class="form-card">
+        <!-- Live preview -->
+        <div class="form-preview" style="--c: @model.Color">
+            <div class="fp-stripe"></div>
+            <div class="fp-name">@(string.IsNullOrEmpty(model.Name) ? "Název předplatného" : model.Name)</div>
+            <div class="fp-amount">@model.Amount.ToString("N0") @model.Currency <small>/ @model.BillingCycleLabel</small></div>
+            <div class="fp-date">Příští platba: @model.NextBillingDate.ToString("d. MMMM yyyy", new System.Globalization.CultureInfo("cs-CZ"))</div>
+        </div>
+
+        <EditForm Model="model" OnValidSubmit="Save">
+            <DataAnnotationsValidator />
+
+            <div class="form-grid">
+                <div class="field field--full">
+                    <label>Název *</label>
+                    <InputText @bind-Value="model.Name" placeholder="Netflix, Spotify, Adobe..." />
+                    <ValidationMessage For="() => model.Name" />
+                </div>
+
+                <div class="field field--full">
+                    <label>Popis <span class="field__hint">volitelný</span></label>
+                    <InputText @bind-Value="model.Description" placeholder="Poznámka k předplatnému" />
+                </div>
+
+                <div class="field">
+                    <label>Částka *</label>
+                    <InputNumber @bind-Value="model.Amount" placeholder="0" />
+                    <ValidationMessage For="() => model.Amount" />
+                </div>
+
+                <div class="field">
+                    <label>Měna</label>
+                    <InputSelect @bind-Value="model.Currency">
+                        <option value="CZK">🇨🇿 CZK – Koruna</option>
+                        <option value="EUR">🇪🇺 EUR – Euro</option>
+                        <option value="USD">🇺🇸 USD – Dolar</option>
+                        <option value="GBP">🇬🇧 GBP – Libra</option>
+                    </InputSelect>
+                </div>
+
+                <div class="field">
+                    <label>Interval</label>
+                    <InputSelect @bind-Value="model.BillingCycle">
+                        <option value="Monthly">Měsíčně</option>
+                        <option value="Yearly">Ročně</option>
+                        <option value="Weekly">Týdně</option>
+                    </InputSelect>
+                </div>
+
+                <div class="field">
+                    <label>Kategorie</label>
+                    <InputSelect @bind-Value="model.Category">
+                        @foreach (var c in AllCats) { <option value="@c">@c</option> }
+                    </InputSelect>
+                </div>
+
+                <div class="field field--full">
+                    <label>Příští datum platby</label>
+                    <InputDate @bind-Value="model.NextBillingDate" />
+                </div>
+
+                <div class="field field--full">
+                    <label>Barva karty</label>
+                    <div class="color-palette">
+                        @foreach (var col in Palette)
+                        {
+                            <button type="button"
+                                    class="color-dot @(model.Color == col ? "active" : "")"
+                                    style="background: @col"
+                                    @onclick="() => model.Color = col" />
+                        }
+                    </div>
+                </div>
+
+                <div class="field field--full">
+                    <label class="toggle-label">
+                        <InputCheckbox @bind-Value="model.IsActive" />
+                        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        <span>Aktivní předplatné</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-footer">
+                <a href="/subscriptions" class="btn-secondary">Zrušit</a>
+                <button type="submit" class="btn-cta btn-cta--sm">
+                    💾 @(isNew ? "Přidat předplatné" : "Uložit změny")
+                </button>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private Subscription model = new()
+    {
+        NextBillingDate = DateTime.Today.AddMonths(1),
+        Currency = "CZK",
+        BillingCycle = BillingCycle.Monthly,
+        Category = "Streaming",
+        Color = "#6366f1"
+    };
+
+    private bool isNew => Id == Guid.Empty;
+
+    private static readonly List<string> AllCats =
+        new() { "Streaming", "Software", "Cloud", "Gaming", "Hudba", "Zprávy", "Fitness", "Ostatní" };
+
+    private static readonly List<string> Palette = new()
+    {
+        "#6366f1", "#8b5cf6", "#a855f7", "#ec4899",
+        "#ef4444", "#f97316", "#eab308", "#22c55e",
+        "#14b8a6", "#3b82f6", "#06b6d4", "#64748b"
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!isNew)
+        {
+            var existing = await Subs.GetByIdAsync(Id);
+            if (existing != null) model = existing;
+            else Nav.NavigateTo("/subscriptions");
+        }
+    }
+
+    private async Task Save()
+    {
+        if (isNew) await Subs.AddAsync(model);
+        else await Subs.UpdateAsync(model);
+        Nav.NavigateTo("/subscriptions");
+    }
+}
