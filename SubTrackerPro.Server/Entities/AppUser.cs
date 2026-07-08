@@ -13,6 +13,8 @@ public class ApplicationUser : IdentityUser<Guid>
     public int NotificationDaysBefore { get; set; } = 7;
     public bool EmailNotificationsEnabled { get; set; } = true;
     public string PreferredLanguage { get; set; } = "cs";
+    public DateTime? TermsAcceptedAt { get; set; }
+    public string? TermsVersion { get; set; }
 
     public ICollection<SubscriptionEntity> Subscriptions { get; set; } = new List<SubscriptionEntity>();
 }

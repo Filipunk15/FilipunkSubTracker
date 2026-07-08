@@ -1,0 +1,19 @@
+﻿@inject CurrencyState Currency
+
+<span class="amt-original">@Amount.ToString("N0") @FromCurrency</span>
+@if (converted.HasValue && FromCurrency != Currency.PreferredCurrency)
+{
+    <span class="amt-converted">≈ @converted.Value.ToString("N0") @Currency.PreferredCurrency</span>
+}
+
+@code {
+    [Parameter] public decimal Amount { get; set; }
+    [Parameter] public string FromCurrency { get; set; } = "CZK";
+
+    private decimal? converted;
+
+    protected override void OnParametersSet()
+    {
+        converted = Currency.Convert(Amount, FromCurrency);
+    }
+}

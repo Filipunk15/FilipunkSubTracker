@@ -67,6 +67,13 @@
                         </div>
                     }
                 </div>
+                <div class="field field--full">
+                    <label class="toggle-label">
+                        <InputCheckbox @bind-Value="acceptedTerms" />
+                        Souhlasím s <a href="/terms" target="_blank" style="color:var(--brand-lite);">podmínkami použití</a>
+                    </label>
+                </div>
+
                 <button type="submit" class="btn-cta btn-cta--full" disabled="@loading">
                     @if (loading)
                     {
@@ -77,10 +84,6 @@
                         <span>Vytvořit účet →</span>
                     }
                 </button>
-                <p class="auth-terms">
-                    Registrací souhlasíte s podmínkami použití.
-                    Vaše data zůstávají pouze v tomto prohlížeči.
-                </p>
             </form>
 
             <div class="auth-card__footer">
@@ -98,12 +101,20 @@
     private string? error;
     private bool loading;
     private bool showPw;
+    private bool acceptedTerms;
 
     private async Task DoRegister()
     {
         error   = null;
         loading = true;
-        var (ok, err) = await Auth.RegisterAsync(username, email, password);
+        
+        if (!acceptedTerms)
+        {
+            error = "Pro registraci musíte souhlasit s podmínkami použití.";
+            return;
+        }
+
+        var (ok, err) = await Auth.RegisterAsync(username, email, password, acceptedTerms);
         if (ok)
         {
             AuthState.Refresh();

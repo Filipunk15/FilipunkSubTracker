@@ -3,6 +3,7 @@
 @inject SubscriptionService Subs
 @inject NotificationService Notif
 @inject AuthService Auth
+@inject CurrencyState CurrencyState
 
 <PageTitle>Přehled – SubTracker Pro</PageTitle>
 
@@ -66,7 +67,7 @@
                                     <span class="event-cat">@s.Category</span>
                                 </div>
                                 <div class="event-right">
-                                    <span class="event-amount">@s.Amount.ToString("N0") @s.Currency</span>
+                                    <span class="event-amount"><CurrencyAmount Amount="s.Amount" FromCurrency="s.Currency" /></span>
                                     <span class="chip chip--danger">@Math.Abs(s.DaysUntilNextBilling) d. zpět</span>
                                 </div>
                             </div>
@@ -92,7 +93,7 @@
                                     <span class="event-cat">@s.Category · @s.NextBillingDate.ToString("d. M.")</span>
                                 </div>
                                 <div class="event-right">
-                                    <span class="event-amount">@s.Amount.ToString("N0") @s.Currency</span>
+                                    <span class="event-amount"><CurrencyAmount Amount="s.Amount" FromCurrency="s.Currency" /></span>
                                     <span class="chip @DayChip(s.DaysUntilNextBilling)">@DayLabel(s.DaysUntilNextBilling)</span>
                                 </div>
                             </div>
@@ -124,7 +125,7 @@
                                     <span class="event-cat">@s.BillingCycleLabel</span>
                                 </div>
                                 <div class="event-right">
-                                    <span class="event-amount">@s.Amount.ToString("N0") @s.Currency</span>
+                                    <span class="event-amount"><CurrencyAmount Amount="s.Amount" FromCurrency="s.Currency" /></span>
                                     <span class="chip">@s.NextBillingDate.ToString("d. M.")</span>
                                 </div>
                             </div>
@@ -194,22 +195,33 @@
 
     protected override async Task OnInitializedAsync()
     {
+        var active = await Subs.GetActiveAsync();
+        var allForCurrencies = await Subs.GetAllAsync();
+        await CurrencyState.EnsureLoadedAsync(allForCurrencies.Select(s => s.Currency));
+        mainCurrency = CurrencyState.PreferredCurrency;
+
+        decimal Convert(decimal amount, string fromCurrency) =>
+            CurrencyState.Convert(amount, fromCurrency) ?? amount;
+
+        activeCount = active.Count;
+
         var upcoming30 = await Subs.GetUpcomingAsync(30);
-        upcoming7      = await Subs.GetUpcomingAsync(7);
+        upcoming7 = await Subs.GetUpcomingAsync(7);
         upcoming30only = upcoming30.Where(s => s.DaysUntilNextBilling > 7).ToList();
-        overdue        = await Subs.GetOverdueAsync();
-        byCategory     = await Subs.GetByCategoryAsync();
-        totalMonthly   = await Subs.GetTotalMonthlyAsync();
-        totalYearly    = totalMonthly * 12;
-        var active     = await Subs.GetActiveAsync();
-        activeCount    = active.Count;
-        weekCount      = upcoming7.Count;
-        weekTotal      = upcoming7.Sum(s => s.Amount);
-        monthCount     = upcoming30.Count;
-        monthTotal     = upcoming30.Sum(s => s.Amount);
-        mainCurrency   = active.GroupBy(s => s.Currency)
-                               .OrderByDescending(g => g.Count())
-                               .FirstOrDefault()?.Key ?? "CZK";
+        overdue = await Subs.GetOverdueAsync();
+
+        byCategory = active
+            .GroupBy(s => s.Category)
+            .ToDictionary(g => g.Key, g => g.Sum(s => Convert(s.MonthlyEquivalent, s.Currency)));
+
+        totalMonthly = active.Sum(s => Convert(s.MonthlyEquivalent, s.Currency));
+        totalYearly = totalMonthly * 12;
+
+        weekCount = upcoming7.Count;
+        weekTotal = upcoming7.Sum(s => Convert(s.Amount, s.Currency));
+        monthCount = upcoming30.Count;
+        monthTotal = upcoming30.Sum(s => Convert(s.Amount, s.Currency));
+
         notifPermission = await Notif.GetPermissionAsync();
         await Notif.NotifyUpcomingAsync(upcoming7);
     }

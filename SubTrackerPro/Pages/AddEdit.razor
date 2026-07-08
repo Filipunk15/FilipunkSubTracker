@@ -103,10 +103,22 @@
                 </div>
             </div>
 
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="auth-error" style="margin: 0 1.75rem;">⚠️ @errorMessage</div>
+            }
+
             <div class="form-footer">
                 <a href="/subscriptions" class="btn-secondary">Zrušit</a>
-                <button type="submit" class="btn-cta btn-cta--sm">
-                    💾 @(isNew ? "Přidat předplatné" : "Uložit změny")
+                <button type="submit" class="btn-cta btn-cta--sm" disabled="@isSaving">
+                    @if (isSaving)
+                    {
+                        <span class="btn-spinner"></span>
+                    }
+                    else
+                    {
+                        <span>💾 @(isNew ? "Přidat předplatné" : "Uložit změny")</span>
+                    }
                 </button>
             </div>
         </EditForm>
@@ -115,6 +127,10 @@
 
 @code {
     [Parameter] public Guid Id { get; set; }
+
+    private string? errorMessage;
+    private bool isSaving;
+
 
     private Subscription model = new()
     {
@@ -149,8 +165,22 @@
 
     private async Task Save()
     {
-        if (isNew) await Subs.AddAsync(model);
-        else await Subs.UpdateAsync(model);
-        Nav.NavigateTo("/subscriptions");
+        isSaving = true;
+        errorMessage = null;
+
+        var ok = isNew
+            ? await Subs.AddAsync(model)
+            : await Subs.UpdateAsync(model);
+
+        isSaving = false;
+
+        if (ok)
+        {
+            Nav.NavigateTo("/subscriptions");
+        }
+        else
+        {
+            errorMessage = "Nepodařilo se uložit předplatné. Zkuste to prosím znovu.";
+        }
     }
 }

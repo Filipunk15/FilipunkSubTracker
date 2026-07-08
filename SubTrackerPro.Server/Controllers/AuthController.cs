@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -44,6 +45,9 @@ public class AuthController : ControllerBase
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
+        if (!req.AcceptedTerms)
+            return BadRequest(new ErrorResponse("Pro registraci musíte souhlasit s podmínkami použití."));
+
         if (await _userManager.FindByEmailAsync(req.Email.ToLower()) != null)
             return Conflict(new ErrorResponse("Tento e-mail je již registrován."));
 
@@ -51,7 +55,9 @@ public class AuthController : ControllerBase
         {
             DisplayName = req.Username.Trim(),
             UserName = req.Email.ToLower().Trim(),
-            Email = req.Email.ToLower().Trim()
+            Email = req.Email.ToLower().Trim(),
+            TermsAcceptedAt = DateTime.UtcNow,
+            TermsVersion = "1.0"
         };
 
         var result = await _userManager.CreateAsync(user, req.Password);
@@ -115,15 +121,20 @@ public class AuthController : ControllerBase
         {
             Token = _jwt.GenerateRefreshToken(),
             UserId = storedToken.UserId,
-            ExpiresAt = DateTime.UtcNow.AddDays(30)
+            ExpiresAt = DateTime.UtcNow.AddDays(30),
+            IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+            UserAgent = Request.Headers.UserAgent.ToString()
         };
         _db.RefreshTokens.Add(newRefreshToken);
         await _db.SaveChangesAsync();
 
+        var roles = await _userManager.GetRolesAsync(storedToken.User);
+
         return Ok(new
         {
-            token = _jwt.GenerateToken(storedToken.User),
-            refreshToken = newRefreshToken.Token
+            token = _jwt.GenerateToken(storedToken.User, roles),
+            refreshToken = newRefreshToken.Token,
+            isAdmin = roles.Contains("Admin")
         });
     }
 
@@ -192,7 +203,7 @@ public class AuthController : ControllerBase
             return BadRequest(ModelState);
 
         var user = await _userManager.FindByEmailAsync(req.Email.ToLower().Trim());
-        // Stejný princip jako u forgot-password – nikdy neprozrazujeme, jestli email existuje
+        
         if (user == null || user.EmailConfirmed)
             return Ok(new { message = "Pokud účet existuje a e-mail není potvrzený, byl odeslán nový odkaz." });
 
@@ -206,6 +217,58 @@ public class AuthController : ControllerBase
         return Ok(new { message = "Pokud účet existuje a e-mail není potvrzený, byl odeslán nový odkaz." });
     }
 
+    [HttpGet("export-data")]
+    public async Task<IActionResult> ExportData()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId == null || !Guid.TryParse(userId, out var uid))
+            return Unauthorized();
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null)
+            return Unauthorized();
+
+        var subscriptions = await _db.Subscriptions
+            .Where(s => s.UserId == uid)
+            .Select(s => new
+            {
+                s.Name,
+                s.Description,
+                s.Amount,
+                s.Currency,
+                s.BillingCycle,
+                s.NextBillingDate,
+                s.Category,
+                s.IsActive,
+                s.CreatedAt
+            })
+            .ToListAsync();
+
+        var export = new
+        {
+            Profile = new
+            {
+                user.DisplayName,
+                user.Email,
+                user.Plan,
+                user.PreferredCurrency,
+                user.PreferredLanguage,
+                user.NotificationDaysBefore,
+                user.EmailNotificationsEnabled,
+                user.CreatedAt,
+                TermsAcceptedAt = user.TermsAcceptedAt,
+                TermsVersion = user.TermsVersion
+            },
+            Subscriptions = subscriptions,
+            ExportedAt = DateTime.UtcNow
+        };
+
+        var json = System.Text.Json.JsonSerializer.Serialize(export, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+        var bytes = System.Text.Encoding.UTF8.GetBytes(json);
+
+        return File(bytes, "application/json", $"subtrackerpro-data-{DateTime.UtcNow:yyyyMMdd}.json");
+    }
+
 
     private async Task<AuthResponse> BuildResponseAsync(ApplicationUser user)
     {
@@ -213,10 +276,14 @@ public class AuthController : ControllerBase
         {
             Token = _jwt.GenerateRefreshToken(),
             UserId = user.Id,
-            ExpiresAt = DateTime.UtcNow.AddDays(30)
+            ExpiresAt = DateTime.UtcNow.AddDays(30),
+            IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+            UserAgent = Request.Headers.UserAgent.ToString()
         };
         _db.RefreshTokens.Add(refreshToken);
         await _db.SaveChangesAsync();
+
+        var roles = await _userManager.GetRolesAsync(user);
 
         return new AuthResponse
         {
@@ -224,9 +291,10 @@ public class AuthController : ControllerBase
             Username = user.DisplayName,
             Email = user.Email!,
             Plan = user.Plan,
-            Token = _jwt.GenerateToken(user),
+            Token = _jwt.GenerateToken(user, roles),
             RefreshToken = refreshToken.Token,
-            EmailConfirmed = user.EmailConfirmed
+            EmailConfirmed = user.EmailConfirmed,
+            IsAdmin = roles.Contains("Admin")
         };
     }
 }

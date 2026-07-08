@@ -64,13 +64,13 @@ public class AuthService
         }
     }
 
-    public async Task<(bool Ok, string? Error)> RegisterAsync(string username, string email, string password)
+    public async Task<(bool Ok, string? Error)> RegisterAsync(string username, string email, string password, bool acceptedTerms)
     {
         if (password.Length < 6) return (false, "Heslo musí mít alespoň 6 znaků.");
         try
         {
             var response = await _http.PostAsJsonAsync("api/auth/register",
-                new { username = username.Trim(), email = email.Trim(), password });
+                new { username = username.Trim(), email = email.Trim(), password, acceptedTerms });
 
             if (!response.IsSuccessStatusCode)
             {
@@ -109,18 +109,19 @@ public class AuthService
     {
         _session = new UserSession
         {
-            UserId    = result.UserId,
-            Username  = result.Username,
-            Email     = result.Email,
-            Plan      = result.Plan,
+            UserId = result.UserId,
+            Username = result.Username,
+            Email = result.Email,
+            Plan = result.Plan,
             EmailConfirmed = result.EmailConfirmed,
+            IsAdmin = result.IsAdmin,
             ExpiresAt = DateTime.UtcNow.AddDays(30)
         };
         _loaded = true;
         await _js.InvokeVoidAsync("localStorage.setItem", TokenKey, result.Token);
+        await _js.InvokeVoidAsync("localStorage.setItem", RefreshTokenKey, result.RefreshToken);
         await _js.InvokeVoidAsync("localStorage.setItem", SessionKey,
             JsonSerializer.Serialize(_session));
-        await _js.InvokeVoidAsync("localStorage.setItem", RefreshTokenKey, result.RefreshToken);
     }
 
     private static async Task<string> SafeReadError(HttpResponseMessage response)
@@ -227,16 +228,21 @@ public class AuthService
             return (false, "Nelze se připojit k serveru.");
         }
     }
+    public async Task<string?> GetRefreshTokenAsync()
+    {
+        return await _js.InvokeAsync<string?>("localStorage.getItem", RefreshTokenKey);
+    }
 
     private class ApiAuthResponse
     {
-        public string UserId   { get; set; } = "";
+        public string UserId { get; set; } = "";
         public string Username { get; set; } = "";
-        public string Email    { get; set; } = "";
-        public string Plan     { get; set; } = "";
-        public string Token    { get; set; } = "";
-        public bool EmailConfirmed { get; set; } = false;
+        public string Email { get; set; } = "";
+        public string Plan { get; set; } = "";
+        public string Token { get; set; } = "";
         public string RefreshToken { get; set; } = "";
+        public bool EmailConfirmed { get; set; }
+        public bool IsAdmin { get; set; }
     }
 
     private class ApiMessageResponse

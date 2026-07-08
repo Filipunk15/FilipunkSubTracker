@@ -1,0 +1,10 @@
+﻿.amt-original {
+    font-weight: 700;
+}
+
+.amt-converted {
+    display: block;
+    font-size: .72rem;
+    font-weight: 500;
+    color: var(--tx3);
+}

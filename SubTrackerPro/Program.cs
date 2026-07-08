@@ -43,6 +43,14 @@ builder.Services.AddScoped<SubscriptionService>(sp =>
     return new SubscriptionService(factory.CreateClient("API"));
 });
 
+builder.Services.AddScoped<CurrencyState>();
+
+builder.Services.AddScoped<CurrencyService>(sp =>
+{
+    var factory = sp.GetRequiredService<IHttpClientFactory>();
+    return new CurrencyService(factory.CreateClient("API"));
+});
+
 builder.Services.AddScoped<NotificationService>();
 
 // ── Auth state ─────────────────────────────────────────────

@@ -1,0 +1,106 @@
+﻿@page "/admin/users"
+@attribute [Authorize(Roles = "Admin")]
+@inject IHttpClientFactory HttpFactory
+@using SubTrackerPro.Models
+
+<div class="page">
+    <div class="page__header">
+        <div>
+            <h1>Uživatelé</h1>
+            <p class="page__sub">@users.Count uživatelů celkem</p>
+        </div>
+        <a href="/admin" class="btn-secondary">Zpět na přehled</a>
+    </div>
+
+    @if (isLoading)
+    {
+        <p style="color:var(--tx2);">Načítám...</p>
+    }
+    else
+    {
+        <div class="dash-section">
+            @foreach (var u in users)
+            {
+                <div class="event-row">
+                    <div class="event-dot" style="background: @(u.IsAdmin ? "var(--brand)" : u.EmailConfirmed ? "var(--ok)" : "var(--warn)")"></div>
+                    <div class="event-info">
+                        <span class="event-name">
+                            @u.DisplayName
+                            @if (u.IsAdmin)
+                            {
+                                <span class="chip" style="margin-left:.5rem; background:rgba(99,102,241,.12); color:var(--brand-lite);">Admin</span>
+                            }
+                        </span>
+                        <span class="event-cat">@u.Email · @u.SubscriptionCount předplatných · @u.CreatedAt.ToString("d.M.yyyy")</span>
+                    </div>
+                    <div class="event-right" style="flex-direction:row; gap:.5rem; align-items:center;">
+                        <select class="filter-select" @onchange="e => ChangePlan(u, e.Value?.ToString() ?? u.Plan)" value="@u.Plan">
+                            <option value="Free">Free</option>
+                            <option value="Pro">Pro</option>
+                        </select>
+                        @if (!u.IsAdmin)
+                        {
+                            <button class="icon-btn icon-btn--danger" @onclick="() => confirmDelete = u" title="Smazat">
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M2 4h12M5 4V2h6v2M6 7v5M10 7v5M3 4l1 9h8l1-9" />
+                                </svg>
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@if (confirmDelete != null)
+{
+    <div class="modal-back" @onclick="() => confirmDelete = null">
+        <div class="modal" @onclick:stopPropagation>
+            <div class="modal__icon">🗑️</div>
+            <h3>Smazat uživatele?</h3>
+            <p>Opravdu smazat <strong>@confirmDelete.DisplayName</strong> (@confirmDelete.Email)? Smažou se i všechna jeho předplatná. Tuto akci nelze vzít zpět.</p>
+            <div class="modal__actions">
+                <button class="btn-secondary" @onclick="() => confirmDelete = null">Zrušit</button>
+                <button class="btn-danger" @onclick="DoDelete">Ano, smazat</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<AdminUser> users = new();
+    private AdminUser? confirmDelete;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync() => await LoadUsers();
+
+    private async Task LoadUsers()
+    {
+        isLoading = true;
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.GetAsync("api/admin/users");
+        if (response.IsSuccessStatusCode)
+            users = await response.Content.ReadFromJsonAsync<List<AdminUser>>() ?? new();
+        isLoading = false;
+    }
+
+    private async Task ChangePlan(AdminUser user, string newPlan)
+    {
+        var http = HttpFactory.CreateClient("API");
+        await http.PutAsJsonAsync($"api/admin/users/{user.Id}/plan", new { plan = newPlan });
+        user.Plan = newPlan;
+    }
+
+    private async Task DoDelete()
+    {
+        if (confirmDelete == null) return;
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.DeleteAsync($"api/admin/users/{confirmDelete.Id}");
+        if (response.IsSuccessStatusCode)
+        {
+            confirmDelete = null;
+            await LoadUsers();
+        }
+    }
+}

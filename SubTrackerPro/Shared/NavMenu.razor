@@ -36,12 +36,31 @@
                                 <div class="dropdown-plan">@context.User.FindFirst("plan")?.Value</div>
                             </div>
                         </div>
+
+                        <AuthorizeView Roles="Admin">
+                            <ChildContent Context="adminContext">
+                                <a href="/admin" class="dropdown-item">
+                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M8 1l6 3v4c0 3.5-2.5 6-6 7-3.5-1-6-3.5-6-7V4l6-3z" />
+                                    </svg>
+                                    Admin panel
+                                </a>
+                            </ChildContent>
+                        </AuthorizeView>
+
                         <a href="/profile" class="dropdown-item" @onclick="ToggleMenu">
                             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
                                 <path d="M8 10a2 2 0 100-4 2 2 0 000 4z" />
                                 <path d="M13 8.5a1 1 0 01-.2.6l-.7.9c.1.4.1.7 0 1.1l.7.9c.2.3.1.7-.1.9l-.9.7c-.2.2-.6.2-.9.1l-1-.4c-.3.2-.7.3-1 .4l-.2 1c0 .3-.3.6-.6.6H6.5c-.3 0-.6-.3-.6-.6l-.2-1c-.4-.1-.7-.2-1-.4l-1 .4c-.3.1-.7 0-.9-.1l-.9-.7c-.2-.2-.3-.6-.1-.9l.7-.9c-.1-.4-.1-.7 0-1.1l-.7-.9a.7.7 0 01.1-.9l.9-.7c.2-.2.6-.2.9-.1l1 .4c.3-.2.6-.3 1-.4l.2-1c0-.3.3-.6.6-.6h1.5c.3 0 .6.3.6.6l.2 1c.3.1.7.2 1 .4l1-.4c.3-.1.7 0 .9.1l.9.7c.2.2.3.6.1.9l-.7.9c.1.3.1.7 0 1.1z" />
                             </svg>
                             Nastavení účtu
+                        </a>
+                        <a href="/sessions" class="dropdown-item" @onclick="ToggleMenu">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="2" y="3" width="12" height="8" rx="1" />
+                                <path d="M6 13h4M8 11v2" />
+                            </svg>
+                            Aktivní přihlášení
                         </a>
                         <div class="user-dropdown__divider"></div>
                         <button class="dropdown-item dropdown-item--danger" @onclick="Logout">

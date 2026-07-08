@@ -2,6 +2,7 @@
 @attribute [Authorize]
 @inject SubscriptionService Subs
 @inject NavigationManager Nav
+@inject CurrencyState Currency
 
 <PageTitle>Předplatná – SubTracker Pro</PageTitle>
 
@@ -52,8 +53,7 @@
                         <div class="scard__desc">@s.Description</div>
                     }
                     <div class="scard__price">
-                        <span class="scard__amount">@s.Amount.ToString("N0")</span>
-                        <span class="scard__currency">@s.Currency</span>
+                        <span class="scard__amount"><CurrencyAmount Amount="s.Amount" FromCurrency="s.Currency" /></span>
                         <span class="scard__period">/ @s.BillingCycleLabel</span>
                     </div>
                     <div class="scard__footer">
@@ -104,6 +104,10 @@
             <div class="modal__icon modal__icon--danger">🗑️</div>
             <h3>Smazat předplatné?</h3>
             <p>Opravdu smazat <strong>@confirmDelete.Name</strong>? Tuto akci nelze vzít zpět.</p>
+            @if (!string.IsNullOrEmpty(deleteError))
+            {
+                <div class="auth-error" style="margin-bottom: 1rem;">⚠️ @deleteError</div>
+            }
             <div class="modal__actions">
                 <button class="btn-secondary" @onclick="() => confirmDelete = null">Zrušit</button>
                 <button class="btn-danger" @onclick="DoDelete">Ano, smazat</button>
@@ -118,6 +122,7 @@
     private string q            = "";
     private string filterCat    = "";
     private string filterActive = "";
+    private string? deleteError;
 
     private static readonly List<string> AllCats =
         new() { "Streaming", "Software", "Cloud", "Gaming", "Hudba", "Zprávy", "Fitness", "Ostatní" };
@@ -134,15 +139,27 @@
             _          => true
         });
 
-    protected override async Task OnInitializedAsync() =>
+    protected override async Task OnInitializedAsync()
+    {
         subscriptions = await Subs.GetAllAsync();
+        await Currency.EnsureLoadedAsync(subscriptions.Select(s => s.Currency));
+    }
 
     private async Task DoDelete()
     {
         if (confirmDelete == null) return;
-        await Subs.DeleteAsync(confirmDelete.Id);
-        subscriptions = await Subs.GetAllAsync();
-        confirmDelete = null;
+
+        var ok = await Subs.DeleteAsync(confirmDelete.Id);
+
+        if (ok)
+        {
+            subscriptions = await Subs.GetAllAsync();
+            confirmDelete = null;
+        }
+        else
+        {
+            deleteError = "Nepodařilo se smazat předplatné. Zkuste to prosím znovu.";
+        }
     }
 
     private string DayLabel(int d) => d switch

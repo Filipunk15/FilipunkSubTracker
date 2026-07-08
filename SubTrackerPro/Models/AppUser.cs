@@ -23,4 +23,5 @@ public class UserSession
     public bool EmailConfirmed { get; set; } = false;
     public DateTime ExpiresAt { get; set; }
     public bool IsValid => ExpiresAt > DateTime.UtcNow;
+    public bool IsAdmin { get; set; }
 }

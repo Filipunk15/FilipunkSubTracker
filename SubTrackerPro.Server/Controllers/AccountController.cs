@@ -179,4 +179,63 @@ public class AccountController : ControllerBase
         return Ok();
     }
 
+
+    [HttpGet("sessions")]
+    public async Task<IActionResult> GetSessions([FromQuery] string? currentRefreshToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId == null || !Guid.TryParse(userId, out var uid))
+            return Unauthorized();
+
+        var sessions = await _db.RefreshTokens
+            .Where(r => r.UserId == uid && r.RevokedAt == null && r.ExpiresAt > DateTime.UtcNow)
+            .OrderByDescending(r => r.CreatedAt)
+            .Select(r => new SessionResponse
+            {
+                Id = r.Id,
+                CreatedAt = r.CreatedAt,
+                ExpiresAt = r.ExpiresAt,
+                IpAddress = r.IpAddress,
+                UserAgent = r.UserAgent,
+                IsCurrent = r.Token == currentRefreshToken
+            })
+            .ToListAsync();
+
+        return Ok(sessions);
+    }
+
+    [HttpDelete("sessions/{id}")]
+    public async Task<IActionResult> RevokeSession(Guid id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId == null || !Guid.TryParse(userId, out var uid))
+            return Unauthorized();
+
+        var session = await _db.RefreshTokens.FirstOrDefaultAsync(r => r.Id == id && r.UserId == uid);
+        if (session == null)
+            return NotFound();
+
+        session.RevokedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
+        return Ok();
+    }
+
+    [HttpPost("sessions/revoke-all")]
+    public async Task<IActionResult> RevokeAllSessions([FromQuery] string? exceptRefreshToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId == null || !Guid.TryParse(userId, out var uid))
+            return Unauthorized();
+
+        var tokens = await _db.RefreshTokens
+            .Where(r => r.UserId == uid && r.RevokedAt == null && r.Token != exceptRefreshToken)
+            .ToListAsync();
+
+        foreach (var t in tokens) t.RevokedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
+        return Ok(new { revokedCount = tokens.Count });
+    }
+
 }

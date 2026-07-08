@@ -3,6 +3,7 @@
 @inject IHttpClientFactory HttpFactory
 @inject AuthService Auth
 @inject CustomAuthStateProvider AuthState
+@inject IJSRuntime JS
 
 <div class="page page--narrow">
     <div class="page__header">
@@ -114,6 +115,19 @@
             </p>
         </div>
     </div>
+
+    <div class="form-card" style="margin-top:1.25rem;">
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+            <h3 style="margin-bottom:.5rem;">Export dat</h3>
+            <p style="color:var(--tx3); font-size:.85rem; margin-bottom:1rem;">
+                Stáhněte si kopii všech dat, která o vás appka ukládá.
+            </p>
+            <button type="button" class="btn-secondary" style="width:fit-content;" @onclick="ExportData">
+                📥 Stáhnout moje data (JSON)
+            </button>
+        </div>
+    </div>
+
 </div>
 
 @code {
@@ -224,6 +238,17 @@
         {
             emailChangeError = "Nepodařilo se odeslat ověřovací odkaz. Zkontrolujte, že e-mail není již použit.";
         }
+    }
+
+    private async Task ExportData()
+    {
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.GetAsync("api/account/export-data");
+        if (!response.IsSuccessStatusCode) return;
+
+        var bytes = await response.Content.ReadAsByteArrayAsync();
+        var base64 = Convert.ToBase64String(bytes);
+        await JS.InvokeVoidAsync("downloadFile", $"subtrackerpro-data-{DateTime.UtcNow:yyyyMMdd}.json", base64);
     }
 
     public class ProfileResponse

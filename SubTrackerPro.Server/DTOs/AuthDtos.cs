@@ -12,6 +12,8 @@ public class RegisterRequest
 
     [Required] [MinLength(6)] [MaxLength(128)]
     public string Password { get; set; } = "";
+
+    public bool AcceptedTerms { get; set; }
 }
 
 public class LoginRequest
@@ -32,6 +34,7 @@ public class AuthResponse
     public string Token { get; set; } = "";
     public string RefreshToken { get; set; } = "";
     public bool EmailConfirmed { get; set; }
+    public bool IsAdmin { get; set; }
 }
 
 public class RefreshRequest

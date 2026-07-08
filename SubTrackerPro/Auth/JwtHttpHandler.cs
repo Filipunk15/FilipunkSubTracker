@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using System.Net;
 using System.Net.Http.Json;
@@ -8,11 +9,13 @@ public class JwtHttpHandler : DelegatingHandler
 {
     private readonly IJSRuntime _js;
     private readonly IHttpClientFactory _factory;
+    private readonly NavigationManager _nav;
 
-    public JwtHttpHandler(IJSRuntime js, IHttpClientFactory factory)
+    public JwtHttpHandler(IJSRuntime js, IHttpClientFactory factory, NavigationManager nav)
     {
         _js = js;
         _factory = factory;
+        _nav = nav;
     }
 
     protected override async Task<HttpResponseMessage> SendAsync(
@@ -40,7 +43,6 @@ public class JwtHttpHandler : DelegatingHandler
                         await _js.InvokeVoidAsync("localStorage.setItem", "stp_token", result.Token);
                         await _js.InvokeVoidAsync("localStorage.setItem", "stp_refresh_token", result.RefreshToken);
 
-                        // Zopakuj původní request s novým tokenem
                         var retryRequest = await CloneRequestAsync(request);
                         retryRequest.Headers.Authorization = new("Bearer", result.Token);
                         response = await base.SendAsync(retryRequest, cancellationToken);
@@ -48,15 +50,24 @@ public class JwtHttpHandler : DelegatingHandler
                 }
                 else
                 {
-                    // Refresh token je taky neplatný – uživatel musí zpět na login
-                    await _js.InvokeVoidAsync("localStorage.removeItem", "stp_token");
-                    await _js.InvokeVoidAsync("localStorage.removeItem", "stp_refresh_token");
-                    await _js.InvokeVoidAsync("localStorage.removeItem", "stp_session");
+                    await ForceLogoutAsync();
                 }
+            }
+            else
+            {
+                await ForceLogoutAsync();
             }
         }
 
         return response;
+    }
+
+    private async Task ForceLogoutAsync()
+    {
+        await _js.InvokeVoidAsync("localStorage.removeItem", "stp_token");
+        await _js.InvokeVoidAsync("localStorage.removeItem", "stp_refresh_token");
+        await _js.InvokeVoidAsync("localStorage.removeItem", "stp_session");
+        _nav.NavigateTo("/login", forceLoad: true);
     }
 
     private static async Task<HttpRequestMessage> CloneRequestAsync(HttpRequestMessage original)

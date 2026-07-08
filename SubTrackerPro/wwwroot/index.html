@@ -85,6 +85,14 @@
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("service-worker.js").catch(console.warn);
         }
+
+        window.downloadFile = function (filename, base64) {
+            const link = document.createElement('a');
+            link.href = 'data:application/json;base64,' + base64;
+            link.download = filename;
+            link.click();
+        };
+
     </script>
 
     <script src="_framework/blazor.webassembly.js"></script>

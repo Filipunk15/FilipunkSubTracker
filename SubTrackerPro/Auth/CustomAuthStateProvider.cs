@@ -16,15 +16,19 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
         if (session == null)
             return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
 
-        var claims = new[]
-        {
-            new Claim(ClaimTypes.NameIdentifier, session.UserId),
-            new Claim(ClaimTypes.Name,           session.Username),
-            new Claim(ClaimTypes.Email,          session.Email),
-            new Claim("plan",                    session.Plan),
-            new Claim("emailconfirmed",          session.EmailConfirmed.ToString().ToLower())
-        };
-        var identity  = new ClaimsIdentity(claims, "local");
+        var claims = new List<Claim>
+    {
+        new Claim(ClaimTypes.NameIdentifier, session.UserId),
+        new Claim(ClaimTypes.Name,           session.Username),
+        new Claim(ClaimTypes.Email,          session.Email),
+        new Claim("plan",                    session.Plan),
+        new Claim("emailconfirmed",          session.EmailConfirmed.ToString())
+    };
+
+        if (session.IsAdmin)
+            claims.Add(new Claim(ClaimTypes.Role, "Admin"));
+
+        var identity = new ClaimsIdentity(claims, "local");
         return new AuthenticationState(new ClaimsPrincipal(identity));
     }
 
