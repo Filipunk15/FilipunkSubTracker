@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Microsoft.JSInterop;
 using SubTrackerPro;
 using SubTrackerPro.Auth;
 using SubTrackerPro.Services;
-using Microsoft.Extensions.DependencyInjection;
+using System.Globalization;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -49,4 +52,17 @@ builder.Services.AddScoped<CustomAuthStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(
     p => p.GetRequiredService<CustomAuthStateProvider>());
 
-await builder.Build().RunAsync();
+
+builder.Services.AddLocalization();
+
+var host = builder.Build();
+
+// ── Nastavení kultury podle uložené volby ───────────────────
+var jsRuntime = host.Services.GetRequiredService<IJSRuntime>();
+var savedLang = await jsRuntime.InvokeAsync<string?>("localStorage.getItem", "stp_lang");
+
+var culture = new CultureInfo(savedLang ?? "cs");
+CultureInfo.DefaultThreadCurrentCulture = culture;
+CultureInfo.DefaultThreadCurrentUICulture = culture;
+
+await host.RunAsync();

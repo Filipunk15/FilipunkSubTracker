@@ -1,0 +1,40 @@
+﻿.ecb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: .75rem 1.5rem;
+    background: rgba(245, 158, 11, .08);
+    border-bottom: 1px solid rgba(245, 158, 11, .2);
+}
+
+.ecb__left {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    color: var(--warn);
+}
+
+.ecb__icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.ecb__text {
+    font-size: .85rem;
+    font-weight: 500;
+}
+
+.ecb__btn {
+    flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+    .ecb {
+        flex-direction: column;
+        gap: .625rem;
+        text-align: center;
+        padding: .75rem 1rem;
+    }
+}

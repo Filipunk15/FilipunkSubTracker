@@ -1,13 +1,18 @@
+using Microsoft.AspNetCore.Identity;
+using SubTrackerPro.Server.Entities.Configuration;
+
 namespace SubTrackerPro.Server.Entities;
 
-public class AppUser
+public class ApplicationUser : IdentityUser<Guid>
 {
-    public Guid   Id           { get; set; } = Guid.NewGuid();
-    public string Username     { get; set; } = "";
-    public string Email        { get; set; } = "";
-    public string PasswordHash { get; set; } = "";
-    public string Plan         { get; set; } = "Pro";
-    public DateTime CreatedAt  { get; set; } = DateTime.UtcNow;
+    public string Plan { get; set; } = "Basic";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public string DisplayName { get; set; } = "";
+
+    public string PreferredCurrency { get; set; } = "CZK";
+    public int NotificationDaysBefore { get; set; } = 7;
+    public bool EmailNotificationsEnabled { get; set; } = true;
+    public string PreferredLanguage { get; set; } = "cs";
 
     public ICollection<SubscriptionEntity> Subscriptions { get; set; } = new List<SubscriptionEntity>();
 }

@@ -1,0 +1,237 @@
+﻿@page "/profile"
+@attribute [Authorize]
+@inject IHttpClientFactory HttpFactory
+@inject AuthService Auth
+@inject CustomAuthStateProvider AuthState
+
+<div class="page page--narrow">
+    <div class="page__header">
+        <div>
+            <h1>Nastavení účtu</h1>
+            <p class="page__sub">Spravujte informace o svém profilu a preference.</p>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <p style="color:var(--tx2);">Načítám...</p>
+    }
+    else
+    {
+        <div class="form-card">
+            <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                <EditForm Model="this" OnValidSubmit="HandleSubmit" style="display:contents;">
+                    <div class="field field--full">
+                        <label>Zobrazované jméno</label>
+                        <InputText @bind-Value="displayName" />
+                    </div>
+
+                    <div class="field">
+                        <label>Preferovaná měna <span class="field__hint">(default pro nová předplatná)</span></label>
+                        <InputSelect @bind-Value="preferredCurrency">
+                            <option value="CZK">CZK</option>
+                            <option value="EUR">EUR</option>
+                            <option value="USD">USD</option>
+                        </InputSelect>
+                    </div>
+
+                    <div class="field">
+                        <label>Upozornit před platbou</label>
+                        <InputSelect @bind-Value="notificationDaysBefore">
+                            <option value="1">1 den předem</option>
+                            <option value="3">3 dny předem</option>
+                            <option value="7">7 dní předem</option>
+                            <option value="14">14 dní předem</option>
+                        </InputSelect>
+                    </div>
+
+                    <div class="field field--full">
+                        <label class="toggle-label">
+                            <InputCheckbox @bind-Value="emailNotificationsEnabled" />
+                            Zasílat e-mailové upozornění na blížící se platby
+                        </label>
+                    </div>
+
+                    <div class="form-card" style="margin-top:1.25rem;">
+                        <div class="form-grid" style="grid-template-columns: 1fr;">
+                            <h3 style="margin-bottom:.5rem;">Změna e-mailu</h3>
+                            <p style="color:var(--tx3); font-size:.85rem; margin-bottom:1rem;">
+                                Současný e-mail: <strong>@currentEmail</strong>
+                            </p>
+
+                            <div class="field">
+                                <label>Nový e-mail</label>
+                                <input type="email" @bind="newEmail" />
+                            </div>
+
+                            @if (emailChangeSuccess)
+                            {
+                                <div class="auth-error" style="margin-top:1rem; background:rgba(16,185,129,.08); border-color:rgba(16,185,129,.2); color:var(--ok);">
+                                    ✅ Na novou adresu byl odeslán ověřovací odkaz. Zkontrolujte schránku.
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(emailChangeError))
+                            {
+                                <div class="auth-error" style="margin-top:1rem;">⚠️ @emailChangeError</div>
+                            }
+
+                            <button type="button" class="btn-cta" style="margin-top:1rem;" @onclick="RequestEmailChange" disabled="@isRequestingEmailChange">
+                                @(isRequestingEmailChange ? "Odesílám..." : "Odeslat ověřovací odkaz")
+                            </button>
+                        </div>
+                    </div>
+
+
+                    @if (success)
+                    {
+                        <div class="field field--full">
+                            <div class="auth-error" style="background:rgba(16,185,129,.08); border-color:rgba(16,185,129,.2); color:var(--ok);">
+                                ✅ Profil byl úspěšně aktualizován.
+                            </div>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="field field--full">
+                            <div class="auth-error">⚠️ @errorMessage</div>
+                        </div>
+                    }
+
+                    <div class="field field--full">
+                        <button type="submit" class="btn-cta" disabled="@isSubmitting">
+                            @(isSubmitting ? "Ukládám..." : "Uložit změny")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+
+    <div class="form-card" style="margin-top:1.25rem;">
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+            <p style="color:var(--tx2); font-size:.9rem;">
+                Chcete změnit heslo? <a href="/change-password" style="color:var(--brand-lite); font-weight:600;">Přejít na změnu hesla</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool isLoading = true;
+    private string displayName = "";
+    private string preferredCurrency = "CZK";
+    private int notificationDaysBefore = 7;
+    private bool emailNotificationsEnabled = true;
+
+    private bool isSubmitting;
+    private bool success;
+    private string? errorMessage;
+
+    private string currentEmail = "";
+    private string newEmail = "";
+    private bool isRequestingEmailChange;
+    private bool emailChangeSuccess;
+    private string? emailChangeError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.GetAsync("api/account/profile");
+
+        if (response.IsSuccessStatusCode)
+        {
+            var profile = await response.Content.ReadFromJsonAsync<ProfileResponse>();
+            if (profile != null)
+            {
+                displayName = profile.DisplayName;
+                preferredCurrency = profile.PreferredCurrency;
+                notificationDaysBefore = profile.NotificationDaysBefore;
+                emailNotificationsEnabled = profile.EmailNotificationsEnabled;
+                currentEmail = profile.Email;
+            }
+        }
+
+        isLoading = false;
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (string.IsNullOrWhiteSpace(displayName))
+        {
+            errorMessage = "Jméno nemůže být prázdné.";
+            return;
+        }
+
+        isSubmitting = true;
+        errorMessage = null;
+        success = false;
+
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.PutAsJsonAsync("api/account/profile", new
+        {
+            displayName,
+            preferredCurrency,
+            notificationDaysBefore,
+            emailNotificationsEnabled
+        });
+
+        isSubmitting = false;
+
+        if (response.IsSuccessStatusCode)
+        {
+            success = true;
+            await UpdateLocalSession();
+            AuthState.Refresh();
+        }
+        else
+        {
+            errorMessage = "Nepodařilo se uložit změny.";
+        }
+    }
+
+    private async Task UpdateLocalSession()
+    {
+        var session = await Auth.GetSessionAsync();
+        if (session != null)
+        {
+            session.Username = displayName;
+            await Auth.PersistUpdatedSessionAsync(session);
+        }
+    }
+
+    private async Task RequestEmailChange()
+    {
+        if (string.IsNullOrWhiteSpace(newEmail))
+        {
+            emailChangeError = "Zadejte nový e-mail.";
+            return;
+        }
+
+        isRequestingEmailChange = true;
+        emailChangeError = null;
+        emailChangeSuccess = false;
+
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.PostAsJsonAsync("api/account/request-email-change", new { newEmail });
+
+        isRequestingEmailChange = false;
+
+        if (response.IsSuccessStatusCode)
+        {
+            emailChangeSuccess = true;
+        }
+        else
+        {
+            emailChangeError = "Nepodařilo se odeslat ověřovací odkaz. Zkontrolujte, že e-mail není již použit.";
+        }
+    }
+
+    public class ProfileResponse
+    {
+        public string DisplayName { get; set; } = "";
+        public string Email { get; set; } = "";
+        public string PreferredCurrency { get; set; } = "CZK";
+        public int NotificationDaysBefore { get; set; } = 7;
+        public bool EmailNotificationsEnabled { get; set; } = true;
+    }
+}

@@ -1,8 +1,22 @@
 @inherits LayoutComponentBase
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authorization
 
 <div class="app-shell">
     <NavMenu />
+    <AuthorizeView>
+        <Authorized>
+            @if (string.Equals(context.User.FindFirst("emailconfirmed")?.Value, "false", StringComparison.OrdinalIgnoreCase))
+            {
+                <EmailConfirmationBanner />
+            }
+        </Authorized>
+    </AuthorizeView>
     <main class="app-content">
         @Body
     </main>
 </div>
+
+@code {
+    // žádná logika tu není potřeba, banner řeší vlastní komponenta níž
+}

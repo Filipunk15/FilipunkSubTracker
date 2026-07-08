@@ -1,0 +1,59 @@
+﻿@page "/confirm-email-change"
+@inject IHttpClientFactory HttpFactory
+
+<div class="auth-shell auth-page" style="justify-content:center; align-items:center;">
+    <div class="auth-card">
+        <div class="auth-card__header" style="text-align:center;">
+            <h1>Potvrzení změny e-mailu</h1>
+        </div>
+
+        @if (isLoading)
+        {
+            <p style="color:var(--tx2); text-align:center;">Ověřuji...</p>
+        }
+        else if (success)
+        {
+            <div class="auth-error" style="background:rgba(16,185,129,.08); border-color:rgba(16,185,129,.2); color:var(--ok);">
+                ✅ E-mail byl úspěšně změněn. Nyní se prosím znovu přihlaste.
+            </div>
+            <a href="/login" class="btn-cta btn-cta--full">Přihlásit se</a>
+        }
+        else
+        {
+            <div class="auth-error">⚠️ @errorMessage</div>
+            <a href="/settings" class="btn-ghost btn-ghost--lg" style="width:100%; justify-content:center;">Zpět do nastavení</a>
+        }
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery] public string? OldEmail { get; set; }
+    [SupplyParameterFromQuery] public string? NewEmail { get; set; }
+    [SupplyParameterFromQuery] public string? Token { get; set; }
+
+    private bool isLoading = true;
+    private bool success;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (string.IsNullOrEmpty(OldEmail) || string.IsNullOrEmpty(NewEmail) || string.IsNullOrEmpty(Token))
+        {
+            isLoading = false;
+            errorMessage = "Odkaz je neplatný – chybí potřebné údaje.";
+            return;
+        }
+
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.PostAsJsonAsync("api/account/confirm-email-change", new
+        {
+            oldEmail = OldEmail,
+            newEmail = NewEmail,
+            token = Token
+        });
+
+        isLoading = false;
+        success = response.IsSuccessStatusCode;
+        if (!success) errorMessage = "Odkaz je neplatný nebo vypršel.";
+    }
+}

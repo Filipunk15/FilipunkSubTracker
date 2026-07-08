@@ -1,18 +1,24 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SubTrackerPro.Server.Entities;
+using SubTrackerPro.Server.Entities.Configuration;
 
 namespace SubTrackerPro.Server.Data;
 
-public class AppDbContext : DbContext
+public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-    public DbSet<AppUser>          Users         { get; set; }
     public DbSet<SubscriptionEntity> Subscriptions { get; set; }
+
+    public DbSet<RefreshToken> RefreshTokens { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        builder.Entity<AppUser>()
+        base.OnModelCreating(builder);
+
+        builder.Entity<ApplicationUser>()
             .HasIndex(u => u.Email)
             .IsUnique();
 
@@ -25,5 +31,11 @@ public class AppDbContext : DbContext
         builder.Entity<SubscriptionEntity>()
             .Property(s => s.Amount)
             .HasPrecision(18, 4);
+
+        builder.Entity<RefreshToken>()
+    .HasOne(r => r.User)
+    .WithMany()
+    .HasForeignKey(r => r.UserId)
+    .OnDelete(DeleteBehavior.Cascade);
     }
 }

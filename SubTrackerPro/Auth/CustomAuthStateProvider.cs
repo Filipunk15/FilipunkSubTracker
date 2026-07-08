@@ -21,7 +21,8 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
             new Claim(ClaimTypes.NameIdentifier, session.UserId),
             new Claim(ClaimTypes.Name,           session.Username),
             new Claim(ClaimTypes.Email,          session.Email),
-            new Claim("plan",                    session.Plan)
+            new Claim("plan",                    session.Plan),
+            new Claim("emailconfirmed",          session.EmailConfirmed.ToString().ToLower())
         };
         var identity  = new ClaimsIdentity(claims, "local");
         return new AuthenticationState(new ClaimsPrincipal(identity));

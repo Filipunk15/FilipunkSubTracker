@@ -1,0 +1,51 @@
+﻿@page "/confirm-email"
+@inject AuthService Auth
+
+<div class="auth-shell auth-page" style="justify-content:center; align-items:center;">
+    <div class="auth-card">
+        <div class="auth-card__header" style="text-align:center;">
+            <h1>Potvrzení e-mailu</h1>
+        </div>
+
+        @if (isLoading)
+        {
+            <p style="color:var(--tx2); text-align:center;">Ověřuji e-mail...</p>
+        }
+        else if (success)
+        {
+            <div class="auth-error" style="background:rgba(16,185,129,.08); border-color:rgba(16,185,129,.2); color:var(--ok);">
+                ✅ E-mail byl úspěšně potvrzen.
+            </div>
+            <a href="/dashboard" class="btn-cta btn-cta--full">Pokračovat do aplikace</a>
+        }
+        else
+        {
+            <div class="auth-error">⚠️ @errorMessage</div>
+            <a href="/login" class="btn-ghost btn-ghost--lg" style="width:100%; justify-content:center;">Zpět na přihlášení</a>
+        }
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery] public string? Email { get; set; }
+    [SupplyParameterFromQuery] public string? Token { get; set; }
+
+    private bool isLoading = true;
+    private bool success;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (string.IsNullOrEmpty(Email) || string.IsNullOrEmpty(Token))
+        {
+            isLoading = false;
+            errorMessage = "Odkaz je neplatný – chybí potřebné údaje.";
+            return;
+        }
+
+        var (ok, error) = await Auth.ConfirmEmailAsync(Email, Token);
+        isLoading = false;
+        success = ok;
+        errorMessage = error;
+    }
+}

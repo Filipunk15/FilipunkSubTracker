@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SubTrackerPro.Server.Data;
 using SubTrackerPro.Server.DTOs;
-using SubTrackerPro.Server.Entities;
+using SubTrackerPro.Server.Entities.Configuration;
 
 namespace SubTrackerPro.Server.Controllers;
 

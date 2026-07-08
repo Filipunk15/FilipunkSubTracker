@@ -1,0 +1,64 @@
+﻿@inject IJSRuntime JS
+@inject NavigationManager Nav
+@inject IHttpClientFactory HttpFactory
+@inject AuthenticationStateProvider AuthStateProvider
+
+<div class="lang-switcher">
+    <button class="lang-switcher__btn" @onclick="ToggleMenu">
+        @currentLang.ToUpper()
+        <svg viewBox="0 0 16 16" fill="currentColor" class="lang-chevron @(menuOpen ? "open" : "")">
+            <path d="M4 6l4 4 4-4" />
+        </svg>
+    </button>
+
+    @if (menuOpen)
+    {
+        <div class="lang-dropdown">
+            <button class="lang-item @(currentLang == "cs" ? "active" : "")" @onclick='() => SetLanguage("cs")'>
+                🇨🇿 Čeština
+            </button>
+            <button class="lang-item @(currentLang == "en" ? "active" : "")" @onclick='() => SetLanguage("en")'>
+                🇬🇧 English
+            </button>
+        </div>
+        <div class="lang-backdrop" @onclick="() => menuOpen = false"></div>
+    }
+</div>
+
+@code {
+    private bool menuOpen;
+    private string currentLang = "cs";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var saved = await JS.InvokeAsync<string?>("localStorage.getItem", "stp_lang");
+        currentLang = saved ?? "cs";
+    }
+
+    private void ToggleMenu() => menuOpen = !menuOpen;
+
+    private async Task SetLanguage(string lang)
+    {
+        if (lang == currentLang)
+        {
+            menuOpen = false;
+            return;
+        }
+
+        await JS.InvokeVoidAsync("localStorage.setItem", "stp_lang", lang);
+
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        if (authState.User.Identity?.IsAuthenticated == true)
+        {
+            try
+            {
+                var http = HttpFactory.CreateClient("API");
+                await http.PostAsJsonAsync("api/account/language", new { language = lang });
+            }
+            catch {}
+        }
+
+        Nav.NavigateTo(Nav.Uri, forceLoad: true);
+    }
+
+}

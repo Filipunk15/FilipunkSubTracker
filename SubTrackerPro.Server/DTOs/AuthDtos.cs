@@ -25,15 +25,33 @@ public class LoginRequest
 
 public class AuthResponse
 {
-    public string UserId   { get; set; } = "";
+    public string UserId { get; set; } = "";
     public string Username { get; set; } = "";
-    public string Email    { get; set; } = "";
-    public string Plan     { get; set; } = "";
-    public string Token    { get; set; } = "";
+    public string Email { get; set; } = "";
+    public string Plan { get; set; } = "";
+    public string Token { get; set; } = "";
+    public string RefreshToken { get; set; } = "";
+    public bool EmailConfirmed { get; set; }
+}
+
+public class RefreshRequest
+{
+    [Required] public string RefreshToken { get; set; } = "";
 }
 
 public class ErrorResponse
 {
     public string Error { get; set; } = "";
     public ErrorResponse(string error) => Error = error;
+}
+
+public class ResendConfirmationRequest
+{
+    [Required][EmailAddress] public string Email { get; set; } = "";
+}
+
+public class ConfirmEmailRequest
+{
+    [Required][EmailAddress] public string Email { get; set; } = "";
+    [Required] public string Token { get; set; } = "";
 }

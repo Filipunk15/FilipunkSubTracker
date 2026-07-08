@@ -1,11 +1,14 @@
 @page "/login"
 @layout AuthLayout
 @attribute [AllowAnonymous]
+@using SubTrackerPro.Resources
+@using Microsoft.Extensions.Localization
 @inject AuthService Auth
 @inject CustomAuthStateProvider AuthState
 @inject NavigationManager Nav
+@inject IStringLocalizer<SharedResources> Loc
 
-<PageTitle>Přihlášení – SubTracker Pro</PageTitle>
+<PageTitle>@Loc["LoginTitle"] – SubTracker Pro</PageTitle>
 
 <div class="auth-page">
     <div class="auth-left">
@@ -33,8 +36,8 @@
     <div class="auth-right">
         <div class="auth-card">
             <div class="auth-card__header">
-                <h1>Vítejte zpět</h1>
-                <p>Přihlaste se ke svému účtu</p>
+                <h1>@Loc["LoginHeader"]</h1>
+                <p>@Loc["LoginDescription"]</p>
             </div>
 
             @if (!string.IsNullOrEmpty(error))
@@ -47,17 +50,18 @@
 
             <form @onsubmit="DoLogin" class="auth-form">
                 <div class="field">
-                    <label>E-mail</label>
-                    <input type="email" @bind="email" placeholder="vas@email.cz" autocomplete="email" />
+                    <label>@Loc["Email"]</label>
+                    <input type="email" @bind="email" placeholder="@Loc["EmailPlaceholder"]" autocomplete="email" />
                 </div>
                 <div class="field">
-                    <label>Heslo</label>
+                    <label>@Loc["Password"]</label>
                     <div class="password-wrap">
                         <input type="@(showPw ? "text" : "password")" @bind="password"
                                placeholder="••••••••" autocomplete="current-password" />
                         <button type="button" class="pw-toggle" @onclick="() => showPw = !showPw">
                             @(showPw ? "Skrýt" : "Zobrazit")
                         </button>
+                        <a href="/forgot-password" style="font-size:.75rem; color:var(--brand-lite); font-weight:600;">Zapomenuté heslo?</a>
                     </div>
                 </div>
                 <button type="submit" class="btn-cta btn-cta--full" disabled="@loading">
@@ -67,7 +71,7 @@
                     }
                     else
                     {
-                        <span>Přihlásit se →</span>
+                        <span>@Loc["LoginButton"] →</span>
                     }
                 </button>
             </form>

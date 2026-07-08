@@ -1,18 +1,26 @@
-using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using SubTrackerPro.Server.Data;
+using SubTrackerPro.Server.Entities;
+using SubTrackerPro.Server.Entities.Configuration;
+using SubTrackerPro.Server.Entities.Interfaces;
 using SubTrackerPro.Server.Services;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ── Database ───────────────────────────────────────────────
 builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"),
         sql => sql.EnableRetryOnFailure(3)));
 
-// ── JWT Authentication ─────────────────────────────────────
+builder.Services.AddIdentityCore<ApplicationUser>()
+    .AddRoles<IdentityRole<Guid>>()
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
+
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Jwt:Key is not configured.");
 
@@ -34,10 +42,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<JwtService>();
+builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddControllers();
 
-// ── CORS ───────────────────────────────────────────────────
-// In production replace with your actual client origin
+builder.Services.Configure<SmtpConfiguration>(builder.Configuration.GetSection("Smtp"));
+
 builder.Services.AddCors(opt =>
     opt.AddDefaultPolicy(p =>
         p.WithOrigins(
@@ -48,13 +57,11 @@ builder.Services.AddCors(opt =>
 
 var app = builder.Build();
 
-// ── Auto-create / migrate database ────────────────────────
-// Run: dotnet ef migrations add InitialCreate && dotnet ef database update
-// for production. EnsureCreated() is sufficient for first run / dev.
+
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    await db.Database.MigrateAsync();
 }
 
 app.UseCors();
