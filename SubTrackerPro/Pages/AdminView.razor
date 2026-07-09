@@ -1,26 +1,31 @@
 ﻿@page "/admin"
 @attribute [Authorize(Roles = "Admin")]
-@inject IHttpClientFactory HttpFactory
 @using SubTrackerPro.Models
+@using SubTrackerPro.Resources
+@inject IHttpClientFactory HttpFactory
+@inject IStringLocalizer<SharedResources> Loc
 
 <div class="page">
     <div class="page__header">
         <div>
-            <h1>Admin přehled</h1>
-            <p class="page__sub">Souhrnná data celé aplikace</p>
+            <h1>@Loc["AdminOverview"]</h1>
+            <p class="page__sub">@Loc["AdminOverviewHint"]</p>
         </div>
-        <a href="/admin/users" class="btn-secondary">Správa uživatelů</a>
+        <div style="display:flex; gap:.75rem;">
+            <a href="/admin/logs" class="btn-secondary">@Loc["AppLogs"]</a>
+            <a href="/admin/users" class="btn-secondary">@Loc["UserManagement"]</a>
+        </div>
     </div>
 
     @if (isLoading)
     {
-        <p style="color:var(--tx2);">Načítám...</p>
+        <p style="color:var(--tx2);">@Loc["Loading"]</p>
     }
     else if (stats != null)
     {
         <div class="kpi-grid">
             <div class="kpi-card kpi-card--accent">
-                <div class="kpi-label">Celkem uživatelů</div>
+                <div class="kpi-label">@Loc["TotalUsers"]</div>
                 <div class="kpi-value">@stats.TotalUsers</div>
             </div>
             <div class="kpi-card">
@@ -28,13 +33,13 @@
                 <div class="kpi-value">@stats.FreeUsers <span>/ @stats.ProUsers</span></div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label">Potvrzené e-maily</div>
+                <div class="kpi-label">@Loc["ConfirmedEmailsLabel"]</div>
                 <div class="kpi-value">@stats.ConfirmedEmails <span>/ @stats.TotalUsers</span></div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label">Předplatná</div>
+                <div class="kpi-label">@Loc["SubscriptionsTitle"]</div>
                 <div class="kpi-value">@stats.TotalSubscriptions</div>
-                <div class="kpi-sub">@stats.ActiveSubscriptions aktivních</div>
+                <div class="kpi-sub">@stats.ActiveSubscriptions @Loc["ActiveLower"]</div>
             </div>
         </div>
     }

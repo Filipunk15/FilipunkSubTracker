@@ -1,0 +1,14 @@
+﻿@using SubTrackerPro.Resources
+@inject IStringLocalizer<SharedResources> Loc
+
+<header class="landing-nav">
+    <a href="/" class="topnav__brand">
+        <img src="/logo.png" alt="SubTrackerPro" class="brand-mark" />
+        <span>SubTracker<em>Pro</em></span>
+    </a>
+    <div class="landing-nav__actions">
+        <LanguageSwitcher />
+        <a href="/login" class="btn-ghost">@Loc["LandingLogin"]</a>
+        <a href="/register" class="btn-cta btn-cta--sm">@Loc["LandingStartFree"] →</a>
+    </div>
+</header>

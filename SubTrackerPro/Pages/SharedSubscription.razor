@@ -1,0 +1,196 @@
+﻿@page "/shared"
+@attribute [Authorize]
+@using SubTrackerPro.Resources
+@inject SharingService Sharing
+@inject CurrencyState Currency
+@inject IHttpClientFactory HttpFactory
+@inject IStringLocalizer<SharedResources> Loc
+
+<div class="page">
+    <div class="page__header">
+        <div>
+            <h1>@Loc["SharedSubscriptionsTitle"]</h1>
+            <p class="page__sub">@Loc["SharedSubscriptionsHint"]</p>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <p style="color:var(--tx2);">@Loc["Loading"]</p>
+    }
+    else
+    {
+        @if (pendingReceived.Any())
+        {
+            <section class="dash-section">
+                <div class="dash-section__hd dash-section__hd--danger">
+                    <span>@Loc["PendingInvites"]</span>
+                    <span class="section-count">@pendingReceived.Count()</span>
+                </div>
+                <div class="event-list">
+                    @foreach (var s in pendingReceived)
+                    {
+                        <div class="event-row">
+                            <div class="event-dot" style="background: var(--warn)"></div>
+                            <div class="event-info">
+                                <span class="event-name">@s.SubscriptionName</span>
+                                <span class="event-cat">@string.Format(Loc["FromOwnerYourShare"], s.OwnerDisplayName) <CurrencyAmount Amount="s.YourShareAmount" FromCurrency="@s.Currency" /></span>
+                            </div>
+                            <div class="scard__actions">
+                                <button class="btn-cta btn-cta--sm" @onclick="() => Respond(s.Id, true)">@Loc["Accept"]</button>
+                                <button class="btn-secondary" @onclick="() => Respond(s.Id, false)">@Loc["Decline"]</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        <section class="dash-section">
+            <div class="dash-section__hd">
+                <span>@Loc["SharingWithOthers"]</span>
+                <span class="section-count">@sent.Count(s => s.Status == "Accepted")</span>
+            </div>
+            @if (sent.Any())
+            {
+                <div class="event-list">
+                    @foreach (var s in sent)
+                    {
+                        <div class="event-row">
+                            <div class="event-dot" style="background: @(s.Status == "Accepted" ? "var(--ok)" : s.Status == "Pending" ? "var(--warn)" : "var(--tx3)")"></div>
+                            <div class="event-info">
+                                <span class="event-name">@s.SubscriptionName</span>
+                                <span class="event-cat">@(s.InvitedDisplayName ?? s.InvitedEmail) · @StatusLabel(s.Status) · <CurrencyAmount Amount="s.YourShareAmount" FromCurrency="@s.Currency" /></span>
+                            </div>
+                            <button class="icon-btn icon-btn--danger" @onclick="() => Cancel(s.Id)" title="@Loc["CancelShare"]">
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M4 4l8 8M12 4l-8 8" />
+                                </svg>
+                            </button>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-row">@Loc["NotSharingYet"]</div>
+            }
+        </section>
+
+        <section class="dash-section">
+            <div class="dash-section__hd">
+                <span>@Loc["SharedWithMe"]</span>
+                <span class="section-count">@acceptedReceived.Count()</span>
+            </div>
+            @if (acceptedReceived.Any())
+            {
+                <div class="event-list">
+                    @foreach (var s in acceptedReceived)
+                    {
+                        <div class="event-row">
+                            <div class="event-dot" style="background: var(--ok)"></div>
+                            <div class="event-info">
+                                <span class="event-name">@s.SubscriptionName</span>
+                                <span class="event-cat">@Loc["Owner"]: @s.OwnerDisplayName</span>
+                            </div>
+                            <span class="event-amount"><CurrencyAmount Amount="s.YourShareAmount" FromCurrency="@s.Currency" /></span>
+                            <button class="btn-secondary" style="margin-left:.5rem;" @onclick="() => ShowQr(s.Id)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:.25rem;"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><line x1="14" y1="14" x2="14" y2="14.01" /><line x1="21" y1="14" x2="21" y2="14.01" /><line x1="14" y1="21" x2="14" y2="21.01" /><line x1="21" y1="21" x2="21" y2="21.01" /><line x1="17.5" y1="17.5" x2="17.5" y2="17.5" /></svg>
+                                @Loc["QrPayment"]
+                            </button>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-row">@Loc["NobodySharesWithYou"]</div>
+            }
+        </section>
+    }
+
+    @if (qrShareId.HasValue)
+    {
+        <div class="modal-back" @onclick="() => qrShareId = null">
+            <div class="modal" @onclick:stopPropagation>
+                <h3>@Loc["QrPayment"]</h3>
+                @if (qrError != null)
+                {
+                    <p class="auth-error">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                        @qrError
+                    </p>
+                }
+                else
+                {
+                    <img src="@qrImageUrl" alt="@Loc["QrPayment"]" style="width:250px; height:250px; margin:1rem auto; display:block;" />
+                }
+                <div class="modal__actions">
+                    <button class="btn-secondary" @onclick="() => qrShareId = null">@Loc["Close"]</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<ShareItem> received = new();
+    private List<ShareItem> sent = new();
+    private bool isLoading = true;
+    private Guid? qrShareId;
+    private string? qrImageUrl;
+    private string? qrError;
+
+    private IEnumerable<ShareItem> pendingReceived => received.Where(s => s.Status == "Pending");
+    private IEnumerable<ShareItem> acceptedReceived => received.Where(s => s.Status == "Accepted");
+
+    protected override async Task OnInitializedAsync() => await LoadAll();
+
+    private async Task LoadAll()
+    {
+        isLoading = true;
+        received = await Sharing.GetReceivedAsync();
+        sent = await Sharing.GetSentAsync();
+        await Currency.EnsureLoadedAsync(received.Select(s => s.Currency).Concat(sent.Select(s => s.Currency)));
+        isLoading = false;
+    }
+
+    private async Task Respond(Guid id, bool accept)
+    {
+        await Sharing.RespondAsync(id, accept);
+        await LoadAll();
+    }
+
+    private async Task Cancel(Guid id)
+    {
+        await Sharing.CancelAsync(id);
+        await LoadAll();
+    }
+
+    private string StatusLabel(string status) => status switch
+    {
+        "Pending" => Loc["StatusPending"],
+        "Accepted" => Loc["StatusActive"],
+        "Declined" => Loc["StatusDeclined"],
+        _ => status
+    };
+
+    private async Task ShowQr(Guid shareId)
+    {
+        qrShareId = shareId;
+        qrError = null;
+        qrImageUrl = null;
+
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.GetAsync($"api/sharing/{shareId}/qr");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            qrError = Loc["OwnerNoBankAccount"];
+            return;
+        }
+
+        var bytes = await response.Content.ReadAsByteArrayAsync();
+        qrImageUrl = $"data:image/png;base64,{Convert.ToBase64String(bytes)}";
+    }
+}

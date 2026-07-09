@@ -1,25 +1,27 @@
 ﻿@page "/sessions"
 @attribute [Authorize]
+@using SubTrackerPro.Resources
 @inject IHttpClientFactory HttpFactory
 @inject AuthService Auth
+@inject IStringLocalizer<SharedResources> Loc
 
 <div class="page page--narrow">
     <div class="page__header">
         <div>
-            <h1>Aktivní přihlášení</h1>
-            <p class="page__sub">Přehled zařízení, na kterých jste přihlášeni.</p>
+            <h1>@Loc["ActiveSessionsTitle"]</h1>
+            <p class="page__sub">@Loc["ActiveSessionsHint"]</p>
         </div>
         @if (sessions.Count(s => !s.IsCurrent) > 0)
         {
             <button class="btn-danger" @onclick="RevokeAll" disabled="@isRevoking">
-                Odhlásit ostatní zařízení
+                @Loc["RevokeOtherDevices"]
             </button>
         }
     </div>
 
     @if (isLoading)
     {
-        <p style="color:var(--tx2);">Načítám...</p>
+        <p style="color:var(--tx2);">@Loc["Loading"]</p>
     }
     else
     {
@@ -33,16 +35,16 @@
                             @ParseDevice(session.UserAgent)
                             @if (session.IsCurrent)
                             {
-                                <span class="chip" style="margin-left:.5rem; background:rgba(16,185,129,.12); color:var(--ok);">Toto zařízení</span>
+                                <span class="chip" style="margin-left:.5rem; background:rgba(16,185,129,.12); color:var(--ok);">@Loc["ThisDevice"]</span>
                             }
                         </span>
                         <span class="event-cat">
-                            @session.IpAddress · přihlášeno @session.CreatedAt.ToLocalTime().ToString("d.M.yyyy HH:mm")
+                            @session.IpAddress · @Loc["SignedInAt"] @session.CreatedAt.ToLocalTime().ToString("d.M.yyyy HH:mm")
                         </span>
                     </div>
                     @if (!session.IsCurrent)
                     {
-                        <button class="icon-btn icon-btn--danger" @onclick="() => RevokeOne(session.Id)" title="Odhlásit">
+                        <button class="icon-btn icon-btn--danger" @onclick="() => RevokeOne(session.Id)" title="@Loc["SignOut"]">
                             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
                                 <path d="M4 4l8 8M12 4l-8 8" />
                             </svg>
@@ -95,24 +97,24 @@
         await LoadSessions();
     }
 
-    private static string ParseDevice(string? userAgent)
+    private string ParseDevice(string? userAgent)
     {
-        if (string.IsNullOrEmpty(userAgent)) return "Neznámé zařízení";
+        if (string.IsNullOrEmpty(userAgent)) return Loc["UnknownDevice"];
 
         var browser = userAgent.Contains("Firefox") ? "Firefox"
             : userAgent.Contains("Edg") ? "Edge"
             : userAgent.Contains("Chrome") ? "Chrome"
             : userAgent.Contains("Safari") ? "Safari"
-            : "Neznámý prohlížeč";
+            : Loc["UnknownBrowser"].Value;
 
         var os = userAgent.Contains("Windows") ? "Windows"
             : userAgent.Contains("Mac") ? "macOS"
             : userAgent.Contains("Android") ? "Android"
             : userAgent.Contains("iPhone") || userAgent.Contains("iPad") ? "iOS"
             : userAgent.Contains("Linux") ? "Linux"
-            : "Neznámý systém";
+            : Loc["UnknownOs"].Value;
 
-        return $"{browser} na {os}";
+        return string.Format(Loc["BrowserOnOs"], browser, os);
     }
 
     public class SessionDto

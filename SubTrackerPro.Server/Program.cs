@@ -8,8 +8,20 @@ using SubTrackerPro.Server.Entities.Configuration;
 using SubTrackerPro.Server.Entities.Interfaces;
 using SubTrackerPro.Server.Services;
 using System.Text;
+using Serilog;
+using Serilog.Formatting.Compact;
+
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .WriteTo.Console()
+    .WriteTo.File(new CompactJsonFormatter(), "Logs/log-.json",
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 30)
+    .CreateLogger();
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog();
 
 builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"),
@@ -45,7 +57,10 @@ builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<IExchangeRateService, ExchangeRateService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+builder.Services.AddScoped<IQrPaymentService, QrPaymentService>();
+builder.Services.AddHostedService<SubscriptionNotificationService>();
 builder.Services.AddControllers();
+builder.Services.AddLocalization();
 
 builder.Services.Configure<SmtpConfiguration>(builder.Configuration.GetSection("Smtp"));
 
@@ -58,6 +73,14 @@ builder.Services.AddCors(opt =>
          .AllowAnyMethod()));
 
 var app = builder.Build();
+
+var supportedCultures = new[] { "cs", "en" };
+var localizationOptions = new RequestLocalizationOptions()
+    .SetDefaultCulture("cs")
+    .AddSupportedCultures(supportedCultures)
+    .AddSupportedUICultures(supportedCultures);
+
+app.UseRequestLocalization(localizationOptions);
 
 using (var scope = app.Services.CreateScope())
 {

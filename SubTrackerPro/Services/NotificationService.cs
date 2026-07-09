@@ -1,12 +1,20 @@
+using Microsoft.Extensions.Localization;
 using Microsoft.JSInterop;
 using SubTrackerPro.Models;
+using SubTrackerPro.Resources;
 
 namespace SubTrackerPro.Services;
 
 public class NotificationService
 {
     private readonly IJSRuntime _js;
-    public NotificationService(IJSRuntime js) => _js = js;
+    private readonly IStringLocalizer<SharedResources> _loc;
+
+    public NotificationService(IJSRuntime js, IStringLocalizer<SharedResources> loc)
+    {
+        _js = js;
+        _loc = loc;
+    }
 
     public async Task<string> GetPermissionAsync()
     {
@@ -27,12 +35,12 @@ public class NotificationService
         {
             var when = sub.DaysUntilNextBilling switch
             {
-                0 => "Dnes",
-                1 => "Zítra",
-                _ => $"Za {sub.DaysUntilNextBilling} dny"
+                0 => _loc["Today"].Value,
+                1 => _loc["Tomorrow"].Value,
+                _ => string.Format(_loc["InDaysBrowserNotif"], sub.DaysUntilNextBilling)
             };
             await _js.InvokeVoidAsync("stp.notify",
-                "SubTracker Pro – Blížící se platba",
+                _loc["PushNotifTitle"].Value,
                 $"{when}: {sub.Name} — {sub.Amount:N0} {sub.Currency}");
         }
     }

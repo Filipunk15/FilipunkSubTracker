@@ -1,0 +1,65 @@
+﻿@using System.Linq.Expressions
+@using SubTrackerPro.Resources
+@inject IStringLocalizer<SharedResources> Loc
+
+<div class="currency-select">
+    <button type="button" class="currency-select__btn" @onclick="ToggleMenu">
+        <img src="@($"/flags/{FlagCode(Value)}.svg")" alt="" class="currency-select__flag" />
+        <span>@Value</span>
+        <svg class="currency-select__chevron @(menuOpen ? "open" : "")" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M4 6l4 4 4-4" />
+        </svg>
+    </button>
+
+    @if (menuOpen)
+    {
+        <div class="currency-select__dropdown">
+            @foreach (var c in Currencies)
+            {
+                <button type="button" class="currency-select__item @(Value == c ? "active" : "")" @onclick="() => Select(c)">
+                    <img src="@($"/flags/{FlagCode(c)}.svg")" alt="" class="currency-select__flag" />
+                    <span>@c</span>
+                    <span class="currency-select__label">@CurrencyLabel(c)</span>
+                </button>
+            }
+        </div>
+        <div class="currency-select__backdrop" @onclick="() => menuOpen = false"></div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Value { get; set; } = "CZK";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public Expression<Func<string>>? ValueExpression { get; set; }
+
+    private bool menuOpen;
+
+    private static readonly List<string> Currencies = new() { "CZK", "EUR", "USD", "GBP" };
+
+    private void ToggleMenu() => menuOpen = !menuOpen;
+
+    private async Task Select(string currency)
+    {
+        Value = currency;
+        menuOpen = false;
+        await ValueChanged.InvokeAsync(currency);
+    }
+
+    private static string FlagCode(string currency) => currency switch
+    {
+        "CZK" => "cz",
+        "EUR" => "eu",
+        "USD" => "us",
+        "GBP" => "gb",
+        _ => "cz"
+    };
+
+    private string CurrencyLabel(string currency) => currency switch
+    {
+        "CZK" => Loc["CurrencyCzk"],
+        "EUR" => Loc["CurrencyEur"],
+        "USD" => Loc["CurrencyUsd"],
+        "GBP" => Loc["CurrencyGbp"],
+        _ => currency
+    };
+}

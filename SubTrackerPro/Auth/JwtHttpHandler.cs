@@ -21,6 +21,9 @@ public class JwtHttpHandler : DelegatingHandler
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request, CancellationToken cancellationToken)
     {
+        var lang = await _js.InvokeAsync<string?>("localStorage.getItem", "stp_lang");
+        request.Headers.AcceptLanguage.TryParseAdd(lang ?? "cs");
+
         var token = await _js.InvokeAsync<string?>("localStorage.getItem", "stp_token");
         if (!string.IsNullOrEmpty(token))
             request.Headers.Authorization = new("Bearer", token);

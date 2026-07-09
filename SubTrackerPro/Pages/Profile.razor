@@ -1,21 +1,24 @@
 ﻿@page "/profile"
 @attribute [Authorize]
+@using SubTrackerPro.Resources
 @inject IHttpClientFactory HttpFactory
 @inject AuthService Auth
 @inject CustomAuthStateProvider AuthState
 @inject IJSRuntime JS
+@inject NavigationManager Nav
+@inject IStringLocalizer<SharedResources> Loc
 
 <div class="page page--narrow">
     <div class="page__header">
         <div>
-            <h1>Nastavení účtu</h1>
-            <p class="page__sub">Spravujte informace o svém profilu a preference.</p>
+            <h1>@Loc["AccountSettings"]</h1>
+            <p class="page__sub">@Loc["AccountSettingsHint"]</p>
         </div>
     </div>
 
     @if (isLoading)
     {
-        <p style="color:var(--tx2);">Načítám...</p>
+        <p style="color:var(--tx2);">@Loc["Loading"]</p>
     }
     else
     {
@@ -23,12 +26,12 @@
             <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
                 <EditForm Model="this" OnValidSubmit="HandleSubmit" style="display:contents;">
                     <div class="field field--full">
-                        <label>Zobrazované jméno</label>
+                        <label>@Loc["DisplayName"]</label>
                         <InputText @bind-Value="displayName" />
                     </div>
 
                     <div class="field">
-                        <label>Preferovaná měna <span class="field__hint">(default pro nová předplatná)</span></label>
+                        <label>@Loc["PreferredCurrency"] <span class="field__hint">@Loc["PreferredCurrencyHint"]</span></label>
                         <InputSelect @bind-Value="preferredCurrency">
                             <option value="CZK">CZK</option>
                             <option value="EUR">EUR</option>
@@ -37,48 +40,107 @@
                     </div>
 
                     <div class="field">
-                        <label>Upozornit před platbou</label>
+                        <label>@Loc["NotifyBeforePayment"]</label>
                         <InputSelect @bind-Value="notificationDaysBefore">
-                            <option value="1">1 den předem</option>
-                            <option value="3">3 dny předem</option>
-                            <option value="7">7 dní předem</option>
-                            <option value="14">14 dní předem</option>
+                            <option value="1">@string.Format(Loc["DaysBeforeOption"], 1)</option>
+                            <option value="3">@string.Format(Loc["DaysBeforeOption"], 3)</option>
+                            <option value="7">@string.Format(Loc["DaysBeforeOption"], 7)</option>
+                            <option value="14">@string.Format(Loc["DaysBeforeOption"], 14)</option>
                         </InputSelect>
                     </div>
 
                     <div class="field field--full">
                         <label class="toggle-label">
                             <InputCheckbox @bind-Value="emailNotificationsEnabled" />
-                            Zasílat e-mailové upozornění na blížící se platby
+                            @Loc["SendEmailNotifications"]
                         </label>
+                    </div>
+
+                    <div class="field field--full">
+                        <label>@Loc["BankAccountIban"] <span class="field__hint">@Loc["BankAccountIbanHint"]</span></label>
+                        <InputText @bind-Value="iban" placeholder="CZ6508000000192000145399" />
                     </div>
 
                     <div class="form-card" style="margin-top:1.25rem;">
                         <div class="form-grid" style="grid-template-columns: 1fr;">
-                            <h3 style="margin-bottom:.5rem;">Změna e-mailu</h3>
+                            <h3 style="margin-bottom:.5rem;">@Loc["ChangeEmail"]</h3>
                             <p style="color:var(--tx3); font-size:.85rem; margin-bottom:1rem;">
-                                Současný e-mail: <strong>@currentEmail</strong>
+                                @Loc["CurrentEmail"]: <strong>@currentEmail</strong>
                             </p>
 
                             <div class="field">
-                                <label>Nový e-mail</label>
+                                <label>@Loc["NewEmail"]</label>
                                 <input type="email" @bind="newEmail" />
                             </div>
 
                             @if (emailChangeSuccess)
                             {
                                 <div class="auth-error" style="margin-top:1rem; background:rgba(16,185,129,.08); border-color:rgba(16,185,129,.2); color:var(--ok);">
-                                    ✅ Na novou adresu byl odeslán ověřovací odkaz. Zkontrolujte schránku.
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="M22 4 12 14.01l-3-3" /></svg>
+                                    @Loc["EmailChangeLinkSent"]
                                 </div>
                             }
                             @if (!string.IsNullOrEmpty(emailChangeError))
                             {
-                                <div class="auth-error" style="margin-top:1rem;">⚠️ @emailChangeError</div>
+                                <div class="auth-error" style="margin-top:1rem;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                                    @emailChangeError
+                                </div>
                             }
 
                             <button type="button" class="btn-cta" style="margin-top:1rem;" @onclick="RequestEmailChange" disabled="@isRequestingEmailChange">
-                                @(isRequestingEmailChange ? "Odesílám..." : "Odeslat ověřovací odkaz")
+                                @(isRequestingEmailChange ? Loc["Sending"] : Loc["SendVerificationLink"])
                             </button>
+                        </div>
+                    </div>
+
+                    <div class="form-card" style="margin-top:1.25rem;">
+                        <div class="form-grid" style="grid-template-columns: 1fr;">
+                            <h3 style="margin-bottom:.5rem;">@Loc["TwoFactorTitle"]</h3>
+
+                            @if (isLoading2Fa)
+                            {
+                                <p style="color:var(--tx2);">@Loc["Loading"]</p>
+                            }
+                            else if (twoFaEnabled)
+                            {
+                                <p style="color:var(--ok); font-size:.85rem; margin-bottom:1rem;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:.25rem;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="M22 4 12 14.01l-3-3" /></svg>
+                                    @Loc["TwoFactorEnabled"]
+                                </p>
+                                <div style="display:flex; gap:.75rem; flex-wrap:wrap;">
+                                    <button type="button" class="btn-secondary" @onclick="() => showRecoveryModal = true">@Loc["RegenerateRecoveryCodes"]</button>
+                                    <button type="button" class="btn-danger" @onclick="() => show2FaDisableModal = true">@Loc["DisableTwoFactor"]</button>
+                                </div>
+                            }
+                            else if (setupData == null)
+                            {
+                                <p style="color:var(--tx3); font-size:.85rem; margin-bottom:1rem;">@Loc["TwoFactorHint"]</p>
+                                <button type="button" class="btn-cta" style="width:fit-content;" @onclick="StartSetup2Fa">@Loc["EnableTwoFactor"]</button>
+                            }
+                            else
+                            {
+                                <p style="color:var(--tx3); font-size:.85rem; margin-bottom:.75rem;">@Loc["ScanQrCode"]</p>
+                                <img src="@setupData.QrCodeBase64" alt="QR" style="width:200px; height:200px; margin-bottom:.75rem;" />
+                                <p style="color:var(--tx3); font-size:.75rem; margin-bottom:1rem;">@Loc["OrEnterKeyManually"]: <code>@setupData.SharedKey</code></p>
+
+                                <div class="field">
+                                    <label>@Loc["VerificationCode"]</label>
+                                    <input type="text" @bind="verifyCode" placeholder="000000" />
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(setup2FaError))
+                                {
+                                    <div class="auth-error" style="margin-top:1rem;">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                                        @setup2FaError
+                                    </div>
+                                }
+
+                                <button type="button" class="btn-cta" style="margin-top:1rem;" @onclick="ConfirmSetup2Fa" disabled="@isVerifying2Fa">
+                                    @(isVerifying2Fa ? Loc["Verifying"] : Loc["ConfirmAndEnable"])
+                                </button>
+                            }
                         </div>
                     </div>
 
@@ -87,20 +149,24 @@
                     {
                         <div class="field field--full">
                             <div class="auth-error" style="background:rgba(16,185,129,.08); border-color:rgba(16,185,129,.2); color:var(--ok);">
-                                ✅ Profil byl úspěšně aktualizován.
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="M22 4 12 14.01l-3-3" /></svg>
+                                @Loc["ProfileUpdated"]
                             </div>
                         </div>
                     }
                     @if (!string.IsNullOrEmpty(errorMessage))
                     {
                         <div class="field field--full">
-                            <div class="auth-error">⚠️ @errorMessage</div>
+                            <div class="auth-error">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                                @errorMessage
+                            </div>
                         </div>
                     }
 
                     <div class="field field--full">
                         <button type="submit" class="btn-cta" disabled="@isSubmitting">
-                            @(isSubmitting ? "Ukládám..." : "Uložit změny")
+                            @(isSubmitting ? Loc["Saving"] : Loc["SaveChanges"])
                         </button>
                     </div>
                 </EditForm>
@@ -111,24 +177,166 @@
     <div class="form-card" style="margin-top:1.25rem;">
         <div class="form-grid" style="grid-template-columns: 1fr;">
             <p style="color:var(--tx2); font-size:.9rem;">
-                Chcete změnit heslo? <a href="/change-password" style="color:var(--brand-lite); font-weight:600;">Přejít na změnu hesla</a>
+                @Loc["WantToChangePassword"] <a href="/change-password" style="color:var(--brand-lite); font-weight:600;">@Loc["GoToChangePassword"]</a>
             </p>
         </div>
     </div>
 
     <div class="form-card" style="margin-top:1.25rem;">
         <div class="form-grid" style="grid-template-columns: 1fr;">
-            <h3 style="margin-bottom:.5rem;">Export dat</h3>
+            <h3 style="margin-bottom:.5rem;">@Loc["DataExport"]</h3>
             <p style="color:var(--tx3); font-size:.85rem; margin-bottom:1rem;">
-                Stáhněte si kopii všech dat, která o vás appka ukládá.
+                @Loc["DataExportHint"]
             </p>
             <button type="button" class="btn-secondary" style="width:fit-content;" @onclick="ExportData">
-                📥 Stáhnout moje data (JSON)
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:.25rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                @Loc["DownloadMyData"]
             </button>
         </div>
     </div>
-
+    <div class="form-card" style="margin-top:1.25rem; border-color: rgba(239,68,68,.2);">
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+            <h3 style="margin-bottom:.5rem; color:var(--err);">@Loc["DangerZone"]</h3>
+            <p style="color:var(--tx3); font-size:.85rem; margin-bottom:1rem;">
+                @Loc["DangerZoneHint"]
+            </p>
+            <div style="display:flex; gap:.75rem; flex-wrap:wrap;">
+                <button type="button" class="btn-secondary" @onclick="() => showDeactivateModal = true">
+                    @Loc["DeactivateAccount"]
+                </button>
+                <button type="button" class="btn-danger" @onclick="() => showDeleteModal = true">
+                    @Loc["DeleteAccountPermanently"]
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
+
+@if (showDeactivateModal)
+{
+    <div class="modal-back" @onclick="() => showDeactivateModal = false">
+        <div class="modal" @onclick:stopPropagation>
+            <div class="modal__icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></svg>
+            </div>
+            <h3>@Loc["DeactivateConfirmTitle"]</h3>
+            <p>@Loc["DeactivateConfirmText"]</p>
+            <div class="field" style="text-align:left; margin-bottom:1rem;">
+                <label>@Loc["EnterPasswordToConfirm"]</label>
+                <input type="password" @bind="confirmPassword" />
+            </div>
+            @if (!string.IsNullOrEmpty(dangerZoneError))
+            {
+                <div class="auth-error" style="margin-bottom:1rem;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                    @dangerZoneError
+                </div>
+            }
+            <div class="modal__actions">
+                <button class="btn-secondary" @onclick="() => showDeactivateModal = false">@Loc["Cancel"]</button>
+                <button class="btn-danger" @onclick="DoDeactivate">@Loc["YesDeactivate"]</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (showDeleteModal)
+{
+    <div class="modal-back" @onclick="() => showDeleteModal = false">
+        <div class="modal" @onclick:stopPropagation>
+            <div class="modal__icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" /></svg>
+            </div>
+            <h3>@Loc["DeleteAccountConfirmTitle"]</h3>
+            <p>@Loc["DeleteAccountIrreversible1"] <strong>@Loc["DeleteAccountIrreversible2"]</strong>@Loc["DeleteAccountIrreversible3"]</p>
+            <div class="field" style="text-align:left; margin-bottom:1rem;">
+                <label>@Loc["EnterPasswordToConfirm"]</label>
+                <input type="password" @bind="confirmPassword" />
+            </div>
+            @if (!string.IsNullOrEmpty(dangerZoneError))
+            {
+                <div class="auth-error" style="margin-bottom:1rem;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                    @dangerZoneError
+                </div>
+            }
+            <div class="modal__actions">
+                <button class="btn-secondary" @onclick="() => showDeleteModal = false">@Loc["Cancel"]</button>
+                <button class="btn-danger" @onclick="DoDelete">@Loc["YesDeleteForever"]</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (showRecoveryCodesDisplay != null)
+{
+    <div class="modal-back" @onclick="() => showRecoveryCodesDisplay = null">
+        <div class="modal" @onclick:stopPropagation>
+            <h3>@Loc["RecoveryCodesTitle"]</h3>
+            <p style="color:var(--tx3); font-size:.85rem; margin-bottom:1rem;">@Loc["RecoveryCodesHint"]</p>
+            <div style="background:var(--raised); border-radius:var(--r-sm); padding:1rem; font-family:monospace; text-align:left; display:grid; grid-template-columns:1fr 1fr; gap:.5rem;">
+                @foreach (var c in showRecoveryCodesDisplay)
+                {
+                    <span>@c</span>
+                }
+            </div>
+            <div class="modal__actions" style="margin-top:1rem;">
+                <button class="btn-cta" @onclick="() => { showRecoveryCodesDisplay = null; twoFaEnabled = true; setupData = null; }">@Loc["IveSavedThem"]</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (showRecoveryModal)
+{
+    <div class="modal-back" @onclick="() => showRecoveryModal = false">
+        <div class="modal" @onclick:stopPropagation>
+            <h3>@Loc["RegenerateRecoveryCodes"]</h3>
+            <p>@Loc["RegenerateRecoveryCodesHint"]</p>
+            <div class="field" style="text-align:left; margin-bottom:1rem;">
+                <label>@Loc["EnterPasswordToConfirm"]</label>
+                <input type="password" @bind="confirmPassword" />
+            </div>
+            @if (!string.IsNullOrEmpty(dangerZoneError))
+            {
+                <div class="auth-error" style="margin-bottom:1rem;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                    @dangerZoneError
+                </div>
+            }
+            <div class="modal__actions">
+                <button class="btn-secondary" @onclick="() => showRecoveryModal = false">@Loc["Cancel"]</button>
+                <button class="btn-danger" @onclick="DoRegenerateRecoveryCodes">@Loc["Regenerate"]</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (show2FaDisableModal)
+{
+    <div class="modal-back" @onclick="() => show2FaDisableModal = false">
+        <div class="modal" @onclick:stopPropagation>
+            <h3>@Loc["DisableTwoFactor"]</h3>
+            <p>@Loc["DisableTwoFactorHint"]</p>
+            <div class="field" style="text-align:left; margin-bottom:1rem;">
+                <label>@Loc["EnterPasswordToConfirm"]</label>
+                <input type="password" @bind="confirmPassword" />
+            </div>
+            @if (!string.IsNullOrEmpty(dangerZoneError))
+            {
+                <div class="auth-error" style="margin-bottom:1rem;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                    @dangerZoneError
+                </div>
+            }
+            <div class="modal__actions">
+                <button class="btn-secondary" @onclick="() => show2FaDisableModal = false">@Loc["Cancel"]</button>
+                <button class="btn-danger" @onclick="Do2FaDisable">@Loc["YesDisable"]</button>
+            </div>
+        </div>
+    </div>
+}
+
 
 @code {
     private bool isLoading = true;
@@ -147,6 +355,23 @@
     private bool emailChangeSuccess;
     private string? emailChangeError;
 
+    private bool showDeactivateModal;
+    private bool showDeleteModal;
+    private string confirmPassword = "";
+    private string? dangerZoneError;
+
+    private string? iban;
+
+    private bool isLoading2Fa = true;
+    private bool twoFaEnabled;
+    private Enable2FaResponse? setupData;
+    private string verifyCode = "";
+    private string? setup2FaError;
+    private bool isVerifying2Fa;
+    private List<string>? showRecoveryCodesDisplay;
+    private bool showRecoveryModal;
+    private bool show2FaDisableModal;
+
     protected override async Task OnInitializedAsync()
     {
         var http = HttpFactory.CreateClient("API");
@@ -162,17 +387,20 @@
                 notificationDaysBefore = profile.NotificationDaysBefore;
                 emailNotificationsEnabled = profile.EmailNotificationsEnabled;
                 currentEmail = profile.Email;
+                iban = profile.Iban;
             }
         }
 
         isLoading = false;
+
+        await Load2FaStatus();
     }
 
     private async Task HandleSubmit()
     {
         if (string.IsNullOrWhiteSpace(displayName))
         {
-            errorMessage = "Jméno nemůže být prázdné.";
+            errorMessage = Loc["NameCannotBeEmpty"];
             return;
         }
 
@@ -186,7 +414,8 @@
             displayName,
             preferredCurrency,
             notificationDaysBefore,
-            emailNotificationsEnabled
+            emailNotificationsEnabled,
+            iban
         });
 
         isSubmitting = false;
@@ -199,7 +428,7 @@
         }
         else
         {
-            errorMessage = "Nepodařilo se uložit změny.";
+            errorMessage = Loc["SaveProfileError"];
         }
     }
 
@@ -217,7 +446,7 @@
     {
         if (string.IsNullOrWhiteSpace(newEmail))
         {
-            emailChangeError = "Zadejte nový e-mail.";
+            emailChangeError = Loc["EnterNewEmail"];
             return;
         }
 
@@ -236,19 +465,132 @@
         }
         else
         {
-            emailChangeError = "Nepodařilo se odeslat ověřovací odkaz. Zkontrolujte, že e-mail není již použit.";
+            emailChangeError = Loc["EmailChangeError"];
         }
     }
 
     private async Task ExportData()
     {
         var http = HttpFactory.CreateClient("API");
-        var response = await http.GetAsync("api/account/export-data");
+        var response = await http.GetAsync("api/auth/export-data");
         if (!response.IsSuccessStatusCode) return;
 
         var bytes = await response.Content.ReadAsByteArrayAsync();
         var base64 = Convert.ToBase64String(bytes);
         await JS.InvokeVoidAsync("downloadFile", $"subtrackerpro-data-{DateTime.UtcNow:yyyyMMdd}.json", base64);
+    }
+
+    private async Task DoDeactivate()
+    {
+        dangerZoneError = null;
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.PostAsJsonAsync("api/account/deactivate", new { password = confirmPassword });
+
+        if (response.IsSuccessStatusCode)
+        {
+            await Auth.LogoutAsync();
+            Nav.NavigateTo("/login", forceLoad: true);
+        }
+        else
+        {
+            dangerZoneError = Loc["WrongPassword"];
+        }
+    }
+
+    private async Task DoDelete()
+    {
+        dangerZoneError = null;
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.PostAsJsonAsync("api/account/delete-account", new { password = confirmPassword });
+
+        if (response.IsSuccessStatusCode)
+        {
+            await Auth.LogoutAsync();
+            Nav.NavigateTo("/", forceLoad: true);
+        }
+        else
+        {
+            dangerZoneError = Loc["WrongPassword"];
+        }
+    }
+
+    private async Task Load2FaStatus()
+    {
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.GetAsync("api/account/2fa/status");
+        if (response.IsSuccessStatusCode)
+        {
+            var status = await response.Content.ReadFromJsonAsync<TwoFaStatusResponse>();
+            twoFaEnabled = status?.Enabled ?? false;
+        }
+        isLoading2Fa = false;
+    }
+
+    private async Task StartSetup2Fa()
+    {
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.GetAsync("api/account/2fa/setup");
+        if (response.IsSuccessStatusCode)
+            setupData = await response.Content.ReadFromJsonAsync<Enable2FaResponse>();
+    }
+
+    private async Task ConfirmSetup2Fa()
+    {
+        setup2FaError = null;
+        isVerifying2Fa = true;
+
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.PostAsJsonAsync("api/account/2fa/enable", new { code = verifyCode });
+
+        isVerifying2Fa = false;
+
+        if (response.IsSuccessStatusCode)
+        {
+            var codes = await response.Content.ReadFromJsonAsync<RecoveryCodesResponse>();
+            showRecoveryCodesDisplay = codes?.RecoveryCodes;
+            verifyCode = "";
+        }
+        else
+        {
+            setup2FaError = Loc["InvalidTwoFactorCode"];
+        }
+    }
+
+    private async Task DoRegenerateRecoveryCodes()
+    {
+        dangerZoneError = null;
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.PostAsJsonAsync("api/account/2fa/regenerate-recovery-codes", new { password = confirmPassword });
+
+        if (response.IsSuccessStatusCode)
+        {
+            var codes = await response.Content.ReadFromJsonAsync<RecoveryCodesResponse>();
+            showRecoveryModal = false;
+            confirmPassword = "";
+            showRecoveryCodesDisplay = codes?.RecoveryCodes;
+        }
+        else
+        {
+            dangerZoneError = Loc["WrongPassword"];
+        }
+    }
+
+    private async Task Do2FaDisable()
+    {
+        dangerZoneError = null;
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.PostAsJsonAsync("api/account/2fa/disable", new { password = confirmPassword });
+
+        if (response.IsSuccessStatusCode)
+        {
+            show2FaDisableModal = false;
+            confirmPassword = "";
+            twoFaEnabled = false;
+        }
+        else
+        {
+            dangerZoneError = Loc["WrongPassword"];
+        }
     }
 
     public class ProfileResponse
@@ -258,5 +600,6 @@
         public string PreferredCurrency { get; set; } = "CZK";
         public int NotificationDaysBefore { get; set; } = 7;
         public bool EmailNotificationsEnabled { get; set; } = true;
+        public string? Iban { get; set; }
     }
 }

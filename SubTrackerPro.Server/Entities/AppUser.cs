@@ -15,6 +15,10 @@ public class ApplicationUser : IdentityUser<Guid>
     public string PreferredLanguage { get; set; } = "cs";
     public DateTime? TermsAcceptedAt { get; set; }
     public string? TermsVersion { get; set; }
+    public bool IsDeactivated { get; set; }
+    public DateTime? DeactivatedAt { get; set; }
+
+    public string? Iban { get; set; }
 
     public ICollection<SubscriptionEntity> Subscriptions { get; set; } = new List<SubscriptionEntity>();
 }

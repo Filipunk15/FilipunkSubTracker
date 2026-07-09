@@ -1,0 +1,24 @@
+@inherits LayoutComponentBase
+@using SubTrackerPro.Resources
+@inject IStringLocalizer<SharedResources> Loc
+
+<AuthorizeView>
+    <Authorized>
+        <div class="app-shell">
+            <NavMenu />
+            <main class="app-content">
+                @Body
+            </main>
+            <AppFooter />
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <div class="auth-shell">
+            <AppHeader />
+            <main class="app-content">
+                @Body
+            </main>
+            <AppFooter />
+        </div>
+    </NotAuthorized>
+</AuthorizeView>

@@ -1,0 +1,96 @@
+﻿.currency-select {
+    position: relative;
+}
+
+.currency-select__btn {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    width: 100%;
+    padding: .625rem .875rem;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--b2);
+    background: var(--raised);
+    color: var(--tx1);
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--t);
+}
+
+    .currency-select__btn:hover {
+        border-color: var(--brand);
+    }
+
+.currency-select__flag {
+    width: 20px;
+    height: 15px;
+    object-fit: cover;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.currency-select__chevron {
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    transition: transform var(--t);
+    color: var(--tx3);
+}
+
+    .currency-select__chevron.open {
+        transform: rotate(180deg);
+    }
+
+.currency-select__dropdown {
+    position: absolute;
+    top: calc(100% + .5rem);
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border: 1px solid var(--b2);
+    border-radius: var(--r);
+    box-shadow: var(--sh-lg);
+    z-index: 500;
+    overflow: hidden;
+}
+
+.currency-select__item {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    width: 100%;
+    padding: .625rem .875rem;
+    background: none;
+    border: none;
+    color: var(--tx2);
+    font-size: .85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--t);
+    text-align: left;
+}
+
+    .currency-select__item:hover {
+        background: rgba(255,255,255,.04);
+        color: var(--tx1);
+    }
+
+    .currency-select__item.active {
+        color: var(--brand-lite);
+        font-weight: 700;
+        background: rgba(255,107,53,.08);
+    }
+
+.currency-select__label {
+    margin-left: auto;
+    color: var(--tx3);
+    font-weight: 400;
+    font-size: .8rem;
+}
+
+.currency-select__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 499;
+}

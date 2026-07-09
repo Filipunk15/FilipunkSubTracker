@@ -1,0 +1,94 @@
+﻿@page "/verify-2fa"
+@layout AuthLayout
+@using SubTrackerPro.Resources
+@inject AuthService Auth
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
+@inject IStringLocalizer<SharedResources> Loc
+
+<div class="auth-shell auth-page" style="justify-content:center; align-items:center;">
+    <div class="auth-card">
+        <div class="auth-card__header" style="text-align:center;">
+            <h1>@Loc["TwoFactorTitle"]</h1>
+            <p>@(useRecoveryCode ? Loc["EnterRecoveryCode"] : Loc["EnterAuthenticatorCode"])</p>
+        </div>
+
+        @if (string.IsNullOrEmpty(Token))
+        {
+            <div class="auth-error">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                @Loc["InvalidLink"]
+            </div>
+            <a href="/login" class="btn-ghost btn-ghost--lg" style="width:100%; justify-content:center;">@Loc["BackToLogin"]</a>
+        }
+        else
+        {
+            <EditForm Model="this" OnValidSubmit="HandleSubmit" class="auth-form">
+                <div class="field">
+                    <label>@(useRecoveryCode ? Loc["RecoveryCode"] : Loc["VerificationCode"])</label>
+                    <input type="text" @bind="code" placeholder="@(useRecoveryCode ? "XXXXX-XXXXX" : "000000")" autocomplete="one-time-code" />
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="auth-error">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                        @errorMessage
+                    </div>
+                }
+
+                <button type="submit" class="btn-cta btn-cta--full" disabled="@isSubmitting">
+                    @(isSubmitting ? Loc["Verifying"] : Loc["Verify"])
+                </button>
+            </EditForm>
+
+            <div class="auth-card__footer">
+                <a href="javascript:void(0)" @onclick="ToggleRecoveryCode">
+                    @(useRecoveryCode ? Loc["UseAuthenticatorInstead"] : Loc["UseRecoveryCodeInstead"])
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery] public string? Token { get; set; }
+
+    private string code = "";
+    private bool useRecoveryCode;
+    private bool isSubmitting;
+    private string? errorMessage;
+
+    private void ToggleRecoveryCode()
+    {
+        useRecoveryCode = !useRecoveryCode;
+        code = "";
+        errorMessage = null;
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            errorMessage = Loc["EnterCode"];
+            return;
+        }
+
+        isSubmitting = true;
+        errorMessage = null;
+
+        var (ok, error) = await Auth.VerifyTwoFactorAsync(Token!, code, useRecoveryCode);
+
+        isSubmitting = false;
+
+        if (ok)
+        {
+            AuthState.Refresh();
+            Nav.NavigateTo("/dashboard", forceLoad: true);
+        }
+        else
+        {
+            errorMessage = error;
+        }
+    }
+}

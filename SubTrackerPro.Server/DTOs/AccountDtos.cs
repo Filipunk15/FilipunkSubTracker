@@ -16,6 +16,8 @@ namespace SubTrackerPro.Server.DTOs
         public int NotificationDaysBefore { get; set; } = 7;
 
         public bool EmailNotificationsEnabled { get; set; } = true;
+
+        public string? Iban { get; set; }
     }
 
     public class ProfileResponse
@@ -25,8 +27,8 @@ namespace SubTrackerPro.Server.DTOs
         public string PreferredCurrency { get; set; } = "CZK";
         public int NotificationDaysBefore { get; set; } = 7;
         public bool EmailNotificationsEnabled { get; set; } = true;
+        public string? Iban { get; set; }
     }
-
     public class RequestEmailChangeRequest
     {
         [Required]

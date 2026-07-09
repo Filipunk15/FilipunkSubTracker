@@ -1,5 +1,7 @@
+using Microsoft.Extensions.Localization;
 using Microsoft.JSInterop;
 using SubTrackerPro.Models;
+using SubTrackerPro.Resources;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -9,17 +11,19 @@ public class AuthService
 {
     private readonly HttpClient _http;
     private readonly IJSRuntime _js;
-    private const string TokenKey   = "stp_token";
+    private readonly IStringLocalizer<SharedResources> _loc;
+    private const string TokenKey = "stp_token";
     private const string SessionKey = "stp_session";
     private const string RefreshTokenKey = "stp_refresh_token";
 
     private UserSession? _session;
     private bool _loaded;
 
-    public AuthService(HttpClient http, IJSRuntime js)
+    public AuthService(HttpClient http, IJSRuntime js, IStringLocalizer<SharedResources> loc)
     {
         _http = http;
-        _js   = js;
+        _js = js;
+        _loc = loc;
     }
 
     public async Task<UserSession?> GetSessionAsync()
@@ -39,7 +43,7 @@ public class AuthService
         return _session;
     }
 
-    public async Task<(bool Ok, string? Error)> LoginAsync(string email, string password)
+    public async Task<(bool Ok, bool RequiresTwoFactor, string? TwoFactorToken, string? Error)> LoginAsync(string email, string password)
     {
         try
         {
@@ -49,24 +53,57 @@ public class AuthService
             if (!response.IsSuccessStatusCode)
             {
                 var err = await SafeReadError(response);
+                return (false, false, null, err);
+            }
+
+            var raw = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+            if (raw.TryGetProperty("requiresTwoFactor", out var rtf) && rtf.GetBoolean())
+            {
+                var token = raw.GetProperty("twoFactorToken").GetString();
+                return (false, true, token, null);
+            }
+
+            var result = raw.Deserialize<ApiAuthResponse>(new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            if (result is null) return (false, false, null, _loc["UnexpectedServerResponse"]);
+
+            await PersistSessionAsync(result);
+            return (true, false, null, null);
+        }
+        catch (HttpRequestException)
+        {
+            return (false, false, null, _loc["CannotConnectToServer"]);
+        }
+    }
+
+    public async Task<(bool Ok, string? Error)> VerifyTwoFactorAsync(string twoFactorToken, string code, bool isRecoveryCode)
+    {
+        try
+        {
+            var response = await _http.PostAsJsonAsync("api/auth/verify-2fa",
+                new { twoFactorToken, code, isRecoveryCode });
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var err = await SafeReadError(response);
                 return (false, err);
             }
 
             var result = await response.Content.ReadFromJsonAsync<ApiAuthResponse>();
-            if (result is null) return (false, "Neočekávaná odpověď serveru.");
+            if (result is null) return (false, _loc["UnexpectedServerResponse"]);
 
             await PersistSessionAsync(result);
             return (true, null);
         }
         catch (HttpRequestException)
         {
-            return (false, "Nelze se připojit k serveru. Zkontrolujte připojení.");
+            return (false, _loc["CannotConnectToServer"]);
         }
     }
 
     public async Task<(bool Ok, string? Error)> RegisterAsync(string username, string email, string password, bool acceptedTerms)
     {
-        if (password.Length < 6) return (false, "Heslo musí mít alespoň 6 znaků.");
+        if (password.Length < 6) return (false, _loc["PasswordTooShort"]);
         try
         {
             var response = await _http.PostAsJsonAsync("api/auth/register",
@@ -79,14 +116,14 @@ public class AuthService
             }
 
             var result = await response.Content.ReadFromJsonAsync<ApiAuthResponse>();
-            if (result is null) return (false, "Neočekávaná odpověď serveru.");
+            if (result is null) return (false, _loc["UnexpectedServerResponse"]);
 
             await PersistSessionAsync(result);
             return (true, null);
         }
         catch (HttpRequestException)
         {
-            return (false, "Nelze se připojit k serveru. Zkontrolujte připojení.");
+            return (false, _loc["CannotConnectToServer"]);
         }
     }
 
@@ -124,16 +161,16 @@ public class AuthService
             JsonSerializer.Serialize(_session));
     }
 
-    private static async Task<string> SafeReadError(HttpResponseMessage response)
+    private async Task<string> SafeReadError(HttpResponseMessage response)
     {
         try
         {
             var err = await response.Content.ReadFromJsonAsync<ApiErrorResponse>();
-            return err?.Error ?? $"Chyba {(int)response.StatusCode}.";
+            return err?.Error ?? string.Format(_loc["ErrorWithCode"], (int)response.StatusCode);
         }
         catch
         {
-            return $"Chyba {(int)response.StatusCode}.";
+            return string.Format(_loc["ErrorWithCode"], (int)response.StatusCode);
         }
     }
 
@@ -154,7 +191,7 @@ public class AuthService
         }
         catch (HttpRequestException)
         {
-            return (false, "Nelze se připojit k serveru. Zkontrolujte připojení.");
+            return (false, _loc["CannotConnectToServer"]);
         }
     }
 
@@ -175,14 +212,14 @@ public class AuthService
         }
         catch (HttpRequestException)
         {
-            return (false, "Nelze se připojit k serveru. Zkontrolujte připojení.");
+            return (false, _loc["CannotConnectToServer"]);
         }
     }
 
     public async Task<(bool Ok, string? Error)> ResendConfirmationAsync()
     {
         var session = await GetSessionAsync();
-        if (session == null) return (false, "Nejste přihlášeni.");
+        if (session == null) return (false, _loc["NotSignedIn"]);
 
         try
         {
@@ -199,7 +236,7 @@ public class AuthService
         }
         catch (HttpRequestException)
         {
-            return (false, "Nelze se připojit k serveru.");
+            return (false, _loc["CannotConnectToServerShort"]);
         }
     }
 
@@ -225,7 +262,7 @@ public class AuthService
         }
         catch (HttpRequestException)
         {
-            return (false, "Nelze se připojit k serveru.");
+            return (false, _loc["CannotConnectToServerShort"]);
         }
     }
     public async Task<string?> GetRefreshTokenAsync()

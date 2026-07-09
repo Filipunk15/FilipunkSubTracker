@@ -1,20 +1,22 @@
 ﻿@page "/admin/users"
 @attribute [Authorize(Roles = "Admin")]
-@inject IHttpClientFactory HttpFactory
 @using SubTrackerPro.Models
+@using SubTrackerPro.Resources
+@inject IHttpClientFactory HttpFactory
+@inject IStringLocalizer<SharedResources> Loc
 
 <div class="page">
     <div class="page__header">
         <div>
-            <h1>Uživatelé</h1>
-            <p class="page__sub">@users.Count uživatelů celkem</p>
+            <h1>@Loc["UsersTitle"]</h1>
+            <p class="page__sub">@string.Format(Loc["TotalUsersCount"], users.Count)</p>
         </div>
-        <a href="/admin" class="btn-secondary">Zpět na přehled</a>
+        <a href="/admin" class="btn-secondary">@Loc["BackToOverview"]</a>
     </div>
 
     @if (isLoading)
     {
-        <p style="color:var(--tx2);">Načítám...</p>
+        <p style="color:var(--tx2);">@Loc["Loading"]</p>
     }
     else
     {
@@ -31,16 +33,25 @@
                                 <span class="chip" style="margin-left:.5rem; background:rgba(99,102,241,.12); color:var(--brand-lite);">Admin</span>
                             }
                         </span>
-                        <span class="event-cat">@u.Email · @u.SubscriptionCount předplatných · @u.CreatedAt.ToString("d.M.yyyy")</span>
+                        <span class="event-cat">@u.Email · @string.Format(Loc["SubscriptionsCount"], u.SubscriptionCount) · @u.CreatedAt.ToString("d.M.yyyy")</span>
                     </div>
                     <div class="event-right" style="flex-direction:row; gap:.5rem; align-items:center;">
                         <select class="filter-select" @onchange="e => ChangePlan(u, e.Value?.ToString() ?? u.Plan)" value="@u.Plan">
                             <option value="Free">Free</option>
                             <option value="Pro">Pro</option>
                         </select>
+                        @if (u.TwoFactorEnabled)
+                        {
+                            <button class="icon-btn" @onclick="() => confirmDisable2Fa = u" title="@Loc["ForceDisable2Fa"]">
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <rect x="3" y="7" width="10" height="7" rx="1" />
+                                    <path d="M5 7V5a3 3 0 016 0v2" />
+                                </svg>
+                            </button>
+                        }
                         @if (!u.IsAdmin)
                         {
-                            <button class="icon-btn icon-btn--danger" @onclick="() => confirmDelete = u" title="Smazat">
+                            <button class="icon-btn icon-btn--danger" @onclick="() => confirmDelete = u" title="@Loc["Delete"]">
                                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
                                     <path d="M2 4h12M5 4V2h6v2M6 7v5M10 7v5M3 4l1 9h8l1-9" />
                                 </svg>
@@ -57,12 +68,31 @@
 {
     <div class="modal-back" @onclick="() => confirmDelete = null">
         <div class="modal" @onclick:stopPropagation>
-            <div class="modal__icon">🗑️</div>
-            <h3>Smazat uživatele?</h3>
-            <p>Opravdu smazat <strong>@confirmDelete.DisplayName</strong> (@confirmDelete.Email)? Smažou se i všechna jeho předplatná. Tuto akci nelze vzít zpět.</p>
+            <div class="modal__icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" /></svg>
+            </div>
+            <h3>@Loc["DeleteUserTitle"]</h3>
+            <p>@string.Format(Loc["DeleteUserConfirm"], confirmDelete.DisplayName, confirmDelete.Email)</p>
             <div class="modal__actions">
-                <button class="btn-secondary" @onclick="() => confirmDelete = null">Zrušit</button>
-                <button class="btn-danger" @onclick="DoDelete">Ano, smazat</button>
+                <button class="btn-secondary" @onclick="() => confirmDelete = null">@Loc["Cancel"]</button>
+                <button class="btn-danger" @onclick="DoDelete">@Loc["YesDelete"]</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (confirmDisable2Fa != null)
+{
+    <div class="modal-back" @onclick="() => confirmDisable2Fa = null">
+        <div class="modal" @onclick:stopPropagation>
+            <div class="modal__icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1" /></svg>
+            </div>
+            <h3>@Loc["ForceDisable2FaTitle"]</h3>
+            <p>@string.Format(Loc["ForceDisable2FaConfirm"], confirmDisable2Fa.DisplayName)</p>
+            <div class="modal__actions">
+                <button class="btn-secondary" @onclick="() => confirmDisable2Fa = null">@Loc["Cancel"]</button>
+                <button class="btn-danger" @onclick="DoDisable2Fa">@Loc["Confirm"]</button>
             </div>
         </div>
     </div>
@@ -71,6 +101,8 @@
 @code {
     private List<AdminUser> users = new();
     private AdminUser? confirmDelete;
+    private AdminUser? confirmDisable2Fa;
+
     private bool isLoading = true;
 
     protected override async Task OnInitializedAsync() => await LoadUsers();
@@ -100,6 +132,18 @@
         if (response.IsSuccessStatusCode)
         {
             confirmDelete = null;
+            await LoadUsers();
+        }
+    }
+
+    private async Task DoDisable2Fa()
+    {
+        if (confirmDisable2Fa == null) return;
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.PostAsync($"api/admin/users/{confirmDisable2Fa.Id}/disable-2fa", null);
+        if (response.IsSuccessStatusCode)
+        {
+            confirmDisable2Fa = null;
             await LoadUsers();
         }
     }

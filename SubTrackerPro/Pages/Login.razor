@@ -14,7 +14,7 @@
     <div class="auth-left">
         <div class="auth-left__content">
             <a href="/" class="topnav__brand auth-brand">
-                <div class="brand-mark">S</div>
+                <img src="/logo.png" alt="SubTrackerPro" class="brand-mark" />
                 <span>SubTracker<em>Pro</em></span>
             </a>
             <blockquote class="auth-quote">
@@ -43,7 +43,7 @@
             @if (!string.IsNullOrEmpty(error))
             {
                 <div class="auth-error">
-                    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-9v4H9V9h2zm0-2V5H9v2h2z"/></svg>
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-9v4H9V9h2zm0-2V5H9v2h2z" /></svg>
                     @error
                 </div>
             }
@@ -59,9 +59,9 @@
                         <input type="@(showPw ? "text" : "password")" @bind="password"
                                placeholder="••••••••" autocomplete="current-password" />
                         <button type="button" class="pw-toggle" @onclick="() => showPw = !showPw">
-                            @(showPw ? "Skrýt" : "Zobrazit")
+                            @(showPw ? Loc["HidePassword"] : Loc["ShowPassword"])
                         </button>
-                        <a href="/forgot-password" style="font-size:.75rem; color:var(--brand-lite); font-weight:600;">Zapomenuté heslo?</a>
+                        <a href="/forgot-password" style="font-size:.75rem; color:var(--brand-lite); font-weight:600;">@Loc["ForgotPasswordLink"]</a>
                     </div>
                 </div>
                 <button type="submit" class="btn-cta btn-cta--full" disabled="@loading">
@@ -77,8 +77,8 @@
             </form>
 
             <div class="auth-card__footer">
-                Nemáte účet?
-                <a href="/register">Zaregistrujte se zdarma</a>
+                @Loc["NoAccountYet"]
+                <a href="/register">@Loc["RegisterFree"]</a>
             </div>
         </div>
     </div>
@@ -87,7 +87,7 @@
 @code {
     [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
 
-    private string email    = "";
+    private string email = "";
     private string password = "";
     private string? error;
     private bool loading;
@@ -95,9 +95,17 @@
 
     private async Task DoLogin()
     {
-        error   = null;
+        error = null;
         loading = true;
-        var (ok, err) = await Auth.LoginAsync(email, password);
+        var (ok, requiresTwoFactor, twoFactorToken, err) = await Auth.LoginAsync(email, password);
+
+        if (requiresTwoFactor)
+        {
+            loading = false;
+            Nav.NavigateTo($"/verify-2fa?token={Uri.EscapeDataString(twoFactorToken!)}");
+            return;
+        }
+
         if (ok)
         {
             AuthState.Refresh();
@@ -105,7 +113,7 @@
         }
         else
         {
-            error   = err;
+            error = err;
             loading = false;
         }
     }

@@ -1,3 +1,6 @@
+@using SubTrackerPro.Resources
+@inject IStringLocalizer<SharedResources> Loc
+
 <CascadingAuthenticationState>
     <Router AppAssembly="@typeof(App).Assembly">
         <Found Context="routeData">
@@ -9,7 +12,7 @@
                     }
                     else
                     {
-                        <p>Nemáte přístup k této stránce.</p>
+                        <p>@Loc["NoAccessToPage"]</p>
                     }
                 </NotAuthorized>
             </AuthorizeRouteView>
@@ -19,8 +22,8 @@
             <LayoutView Layout="@typeof(AuthLayout)">
                 <div class="not-found">
                     <h1>404</h1>
-                    <p>Stránka nenalezena.</p>
-                    <a href="/" class="btn-primary">Zpět domů</a>
+                    <p>@Loc["PageNotFound"]</p>
+                    <a href="/" class="btn-primary">@Loc["BackHome"]</a>
                 </div>
             </LayoutView>
         </NotFound>

@@ -2,12 +2,16 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using SubTrackerPro.Server.Data;
 using SubTrackerPro.Server.DTOs;
 using SubTrackerPro.Server.Entities;
 using SubTrackerPro.Server.Entities.Interfaces;
 using SubTrackerPro.Server.Entities.Services;
+using SubTrackerPro.Server.Resources;
+using SubTrackerPro.Server.Services;
 using System.Security.Claims;
+using static SubTrackerPro.Server.DTOs.ProfileResponse;
 
 namespace SubTrackerPro.Server.Controllers;
 
@@ -20,13 +24,26 @@ public class AccountController : ControllerBase
     private readonly IEmailService _emailService;
     private readonly IConfiguration _config;
     private readonly AppDbContext _db;
+    private readonly ILogger<AccountController> _logger;
+    private readonly IStringLocalizer<SharedResources> _loc;
+    private readonly IQrPaymentService _qrService;
 
-    public AccountController(UserManager<ApplicationUser> userManager, IEmailService emailService, IConfiguration config, AppDbContext db)
+    public AccountController(
+        UserManager<ApplicationUser> userManager,
+        IEmailService emailService,
+        IConfiguration config,
+        AppDbContext db,
+        ILogger<AccountController> logger,
+        IStringLocalizer<SharedResources> loc,
+        IQrPaymentService qrService)
     {
         _userManager = userManager;
         _emailService = emailService;
         _config = config;
         _db = db;
+        _logger = logger;
+        _loc = loc;
+        _qrService = qrService;
     }
 
     [HttpPost("change-password")]
@@ -47,7 +64,10 @@ public class AccountController : ControllerBase
         if (!result.Succeeded)
             return BadRequest(new ErrorResponse(string.Join(", ", result.Errors.Select(e => e.Description))));
 
-        return Ok(new { message = "Heslo bylo úspěšně změněno." });
+        var (subject, body) = EmailTemplates.PasswordChanged(user.PreferredLanguage, user.DisplayName);
+        await _emailService.SendEmailAsync(user.Email!, subject, body);
+
+        return Ok(new { message = _loc["PasswordChangedSuccessServer"] });
     }
 
     [HttpPut("profile")]
@@ -68,12 +88,13 @@ public class AccountController : ControllerBase
         user.PreferredCurrency = req.PreferredCurrency.Trim().ToUpper();
         user.NotificationDaysBefore = req.NotificationDaysBefore;
         user.EmailNotificationsEnabled = req.EmailNotificationsEnabled;
+        user.Iban = string.IsNullOrWhiteSpace(req.Iban) ? null : req.Iban.Trim().ToUpper();
 
         var result = await _userManager.UpdateAsync(user);
         if (!result.Succeeded)
             return BadRequest(new ErrorResponse(string.Join(", ", result.Errors.Select(e => e.Description))));
 
-        return Ok(new { message = "Profil byl úspěšně aktualizován.", displayName = user.DisplayName });
+        return Ok(new { message = _loc["ProfileUpdatedServer"], displayName = user.DisplayName });
     }
 
     [HttpGet("profile")]
@@ -93,7 +114,8 @@ public class AccountController : ControllerBase
             Email = user.Email!,
             PreferredCurrency = user.PreferredCurrency,
             NotificationDaysBefore = user.NotificationDaysBefore,
-            EmailNotificationsEnabled = user.EmailNotificationsEnabled
+            EmailNotificationsEnabled = user.EmailNotificationsEnabled,
+            Iban = user.Iban
         });
     }
 
@@ -114,11 +136,11 @@ public class AccountController : ControllerBase
         var newEmail = req.NewEmail.ToLower().Trim();
 
         if (string.Equals(user.Email, newEmail, StringComparison.OrdinalIgnoreCase))
-            return BadRequest(new ErrorResponse("Nový e-mail je stejný jako současný."));
+            return BadRequest(new ErrorResponse(_loc["NewEmailSameAsCurrent"]));
 
         var existing = await _userManager.FindByEmailAsync(newEmail);
         if (existing != null)
-            return Conflict(new ErrorResponse("Tento e-mail je již použit jiným účtem."));
+            return Conflict(new ErrorResponse(_loc["EmailUsedByAnotherAccount"]));
 
         var token = await _userManager.GenerateChangeEmailTokenAsync(user, newEmail);
         var encodedToken = Uri.EscapeDataString(token);
@@ -130,7 +152,7 @@ public class AccountController : ControllerBase
         var (subject, body) = EmailTemplates.EmailChange(user.PreferredLanguage, user.DisplayName, confirmLink);
         await _emailService.SendEmailAsync(newEmail, subject, body);
 
-        return Ok(new { message = "Na novou e-mailovou adresu byl odeslán ověřovací odkaz." });
+        return Ok(new { message = _loc["EmailChangeLinkSentServer"] });
     }
 
     [HttpPost("confirm-email-change")]
@@ -142,24 +164,26 @@ public class AccountController : ControllerBase
 
         var user = await _userManager.FindByEmailAsync(req.OldEmail.ToLower().Trim());
         if (user == null)
-            return BadRequest(new ErrorResponse("Neplatný požadavek."));
+            return BadRequest(new ErrorResponse(_loc["InvalidRequest"]));
 
         var newEmail = req.NewEmail.ToLower().Trim();
 
         var result = await _userManager.ChangeEmailAsync(user, newEmail, req.Token);
         if (!result.Succeeded)
-            return BadRequest(new ErrorResponse("Odkaz je neplatný nebo vypršel."));
+            return BadRequest(new ErrorResponse(_loc["LinkExpiredOrInvalid"]));
 
-        // ChangeEmailAsync mění jen Email, ne UserName – musíme je sladit ručně
         var setUserNameResult = await _userManager.SetUserNameAsync(user, newEmail);
         if (!setUserNameResult.Succeeded)
-            return BadRequest(new ErrorResponse("E-mail byl změněn, ale nepodařilo se aktualizovat přihlašovací jméno."));
+            return BadRequest(new ErrorResponse(_loc["EmailChangedUsernameFailed"]));
 
         var tokens = await _db.RefreshTokens.Where(r => r.UserId == user.Id && r.RevokedAt == null).ToListAsync();
         foreach (var t in tokens) t.RevokedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
 
-        return Ok(new { message = "E-mailová adresa byla úspěšně změněna." });
+        var (subject, body) = EmailTemplates.EmailChanged(user.PreferredLanguage, user.DisplayName, newEmail);
+        await _emailService.SendEmailAsync(req.OldEmail, subject, body);
+
+        return Ok(new { message = _loc["EmailChangedSuccessServer"] });
     }
 
     [HttpPost("language")]
@@ -238,4 +262,147 @@ public class AccountController : ControllerBase
         return Ok(new { revokedCount = tokens.Count });
     }
 
+    [HttpPost("deactivate")]
+    public async Task<IActionResult> DeactivateAccount([FromBody] ConfirmWithPasswordRequest req)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId == null) return Unauthorized();
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null) return Unauthorized();
+
+        var passwordValid = await _userManager.CheckPasswordAsync(user, req.Password);
+        if (!passwordValid)
+            return BadRequest(new ErrorResponse(_loc["WrongPasswordServer"]));
+
+        user.IsDeactivated = true;
+        user.DeactivatedAt = DateTime.UtcNow;
+        await _userManager.UpdateAsync(user);
+
+        var tokens = await _db.RefreshTokens.Where(r => r.UserId == user.Id && r.RevokedAt == null).ToListAsync();
+        foreach (var t in tokens) t.RevokedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
+        _logger.LogWarning("Účet deaktivován: {Email}", user.Email);
+        return Ok(new { message = _loc["AccountDeactivatedServer"] });
+    }
+
+    [HttpPost("delete-account")]
+    public async Task<IActionResult> DeleteAccount([FromBody] ConfirmWithPasswordRequest req)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId == null) return Unauthorized();
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null) return Unauthorized();
+
+        var passwordValid = await _userManager.CheckPasswordAsync(user, req.Password);
+        if (!passwordValid)
+            return BadRequest(new ErrorResponse(_loc["WrongPasswordServer"]));
+
+        await _userManager.DeleteAsync(user);
+
+        _logger.LogWarning("Účet trvale smazán: {Email}", user.Email);
+        return Ok(new { message = _loc["AccountDeletedServer"] });
+    }
+
+    [HttpGet("2fa/status")]
+    public async Task<IActionResult> GetTwoFactorStatus()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId == null) return Unauthorized();
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null) return Unauthorized();
+
+        return Ok(new TwoFaStatusResponse { Enabled = user.TwoFactorEnabled });
+    }
+
+    [HttpGet("2fa/setup")]
+    public async Task<IActionResult> SetupTwoFactor()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId == null) return Unauthorized();
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null) return Unauthorized();
+
+        var key = await _userManager.GetAuthenticatorKeyAsync(user);
+        if (string.IsNullOrEmpty(key))
+        {
+            await _userManager.ResetAuthenticatorKeyAsync(user);
+            key = await _userManager.GetAuthenticatorKeyAsync(user);
+        }
+
+        var otpauthUri = $"otpauth://totp/SubTrackerPro:{Uri.EscapeDataString(user.Email!)}" +
+            $"?secret={key}&issuer=SubTrackerPro&digits=6";
+
+        var qrBytes = _qrService.GenerateTotpQrCode(otpauthUri);
+        var qrBase64 = $"data:image/png;base64,{Convert.ToBase64String(qrBytes)}";
+
+        return Ok(new Enable2FaResponse
+        {
+            SharedKey = key!,
+            QrCodeBase64 = qrBase64
+        });
+    }
+
+    [HttpPost("2fa/enable")]
+    public async Task<IActionResult> EnableTwoFactor([FromBody] Verify2FaSetupRequest req)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId == null) return Unauthorized();
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null) return Unauthorized();
+
+        var isValid = await _userManager.VerifyTwoFactorTokenAsync(
+            user, _userManager.Options.Tokens.AuthenticatorTokenProvider, req.Code);
+
+        if (!isValid)
+            return BadRequest(new ErrorResponse(_loc["InvalidTwoFactorCode"]));
+
+        await _userManager.SetTwoFactorEnabledAsync(user, true);
+        var codes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
+
+        _logger.LogWarning("2FA zapnuto: {Email}", user.Email);
+        return Ok(new RecoveryCodesResponse { RecoveryCodes = codes!.ToList() });
+    }
+
+    [HttpPost("2fa/disable")]
+    public async Task<IActionResult> DisableTwoFactor([FromBody] ConfirmWithPasswordRequest req)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId == null) return Unauthorized();
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null) return Unauthorized();
+
+        var passwordValid = await _userManager.CheckPasswordAsync(user, req.Password);
+        if (!passwordValid)
+            return BadRequest(new ErrorResponse(_loc["WrongPasswordServer"]));
+
+        await _userManager.SetTwoFactorEnabledAsync(user, false);
+        await _userManager.ResetAuthenticatorKeyAsync(user);
+
+        _logger.LogWarning("2FA vypnuto: {Email}", user.Email);
+        return Ok();
+    }
+
+    [HttpPost("2fa/regenerate-recovery-codes")]
+    public async Task<IActionResult> RegenerateRecoveryCodes([FromBody] ConfirmWithPasswordRequest req)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId == null) return Unauthorized();
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null) return Unauthorized();
+
+        var passwordValid = await _userManager.CheckPasswordAsync(user, req.Password);
+        if (!passwordValid)
+            return BadRequest(new ErrorResponse(_loc["WrongPasswordServer"]));
+
+        var codes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
+        return Ok(new RecoveryCodesResponse { RecoveryCodes = codes!.ToList() });
+    }
 }

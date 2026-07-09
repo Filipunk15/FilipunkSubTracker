@@ -14,6 +14,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
 
     public DbSet<RefreshToken> RefreshTokens { get; set; }
 
+    public DbSet<SubscriptionShare> SubscriptionShares { get; set; }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -33,9 +35,25 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
             .HasPrecision(18, 4);
 
         builder.Entity<RefreshToken>()
-    .HasOne(r => r.User)
-    .WithMany()
-    .HasForeignKey(r => r.UserId)
-    .OnDelete(DeleteBehavior.Cascade);
+            .HasOne(r => r.User)
+            .WithMany()
+            .HasForeignKey(r => r.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<SubscriptionShare>()
+            .HasOne(s => s.Subscription)
+            .WithMany()
+            .HasForeignKey(s => s.SubscriptionId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<SubscriptionShare>()
+            .HasOne(s => s.InvitedUser)
+            .WithMany()
+            .HasForeignKey(s => s.InvitedUserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.Entity<SubscriptionShare>()
+            .Property(s => s.CustomPercentage)
+            .HasPrecision(5, 2);
     }
 }

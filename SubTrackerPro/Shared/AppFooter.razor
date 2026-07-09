@@ -1,0 +1,10 @@
+﻿@using SubTrackerPro.Resources
+@inject IStringLocalizer<SharedResources> Loc
+
+<footer class="landing-footer">
+    <span>© @DateTime.Today.Year SubTracker Pro</span>
+    <span>
+        <a href="/terms" style="color:var(--tx3);">@Loc["TermsOfUse"]</a>
+    </span>
+    <span>@Loc["LandingMadeIn"]</span>
+</footer>

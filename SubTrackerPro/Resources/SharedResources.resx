@@ -130,4 +130,300 @@
 	<data name="RegisterFree" xml:space="preserve">
     <value>Zaregistrujte se zdarma</value>
 </data>
+	<data name="LandingTagline" xml:space="preserve"><value>Předplatná pod kontrolou</value></data>
+	<data name="LandingLogin" xml:space="preserve"><value>Přihlásit se</value></data>
+	<data name="LandingStartFree" xml:space="preserve"><value>Začít zdarma</value></data>
+	<data name="LandingBadge" xml:space="preserve"><value>Nová verze 2.0 — PWA, notifikace, multi-uživatel</value></data>
+	<data name="LandingHeroTitle1" xml:space="preserve"><value>Předplatná pod</value></data>
+	<data name="LandingHeroTitle2" xml:space="preserve"><value>plnou kontrolou</value></data>
+	<data name="LandingHeroSub" xml:space="preserve"><value>Sledujte Netflix, Spotify, Adobe a desítky dalších předplatných na jednom místě. Nikdy vás platba nezaskočí. Mějte přehled o svých měsíčních výdajích.</value></data>
+	<data name="LandingHaveAccount" xml:space="preserve"><value>Mám účet</value></data>
+	<data name="LandingStatPrivacy" xml:space="preserve"><value>soukromí</value></data>
+	<data name="LandingStatInstallable" xml:space="preserve"><value>instalovatelné</value></data>
+	<data name="LandingStatSubs" xml:space="preserve"><value>předplatných</value></data>
+	<data name="LandingPreviewMonthly" xml:space="preserve"><value>měsíčně</value></data>
+	<data name="LandingPreviewThisWeek" xml:space="preserve"><value>tento týden</value></data>
+	<data name="LandingPreviewActive" xml:space="preserve"><value>aktivních</value></data>
+	<data name="Tomorrow" xml:space="preserve"><value>Zítra</value></data>
+	<data name="InDays" xml:space="preserve"><value>Za {0} dní</value></data>
+	<data name="LandingFeaturesTitle" xml:space="preserve"><value>Vše co potřebujete</value></data>
+	<data name="FeatureNotifTitle" xml:space="preserve"><value>Chytré notifikace</value></data>
+	<data name="FeatureNotifDesc" xml:space="preserve"><value>Dostávejte push notifikace 1–3 dny před každou platbou, i když máte zavřený prohlížeč.</value></data>
+	<data name="FeatureOverviewTitle" xml:space="preserve"><value>Přehled výdajů</value></data>
+	<data name="FeatureOverviewDesc" xml:space="preserve"><value>Přehled celkových měsíčních nákladů, breakdown podle kategorie a trendy.</value></data>
+	<data name="FeaturePrivacyTitle" xml:space="preserve"><value>Vaše data, vaše pravidla</value></data>
+	<data name="FeaturePrivacyDesc" xml:space="preserve"><value>Vše ukládáme lokálně ve vašem prohlížeči. Žádný server, žádné sdílení dat.</value></data>
+	<data name="FeaturePwaTitle" xml:space="preserve"><value>Instalovatelná PWA</value></data>
+	<data name="FeaturePwaDesc" xml:space="preserve"><value>Přidejte na plochu telefonu nebo desktopu. Funguje offline jako nativní app.</value></data>
+	<data name="FeatureCurrencyTitle" xml:space="preserve"><value>Více měn</value></data>
+	<data name="FeatureCurrencyDesc" xml:space="preserve"><value>CZK, EUR, USD, GBP. Ideální pro zahraniční předplatná.</value></data>
+	<data name="FeatureDesignTitle" xml:space="preserve"><value>Čistý design</value></data>
+	<data name="FeatureDesignDesc" xml:space="preserve"><value>Přehledné rozhraní navržené pro každodenní používání bez zbytečností.</value></data>
+	<data name="LandingCtaTitle" xml:space="preserve"><value>Začněte dnes, zdarma</value></data>
+	<data name="LandingCtaSub" xml:space="preserve"><value>Žádná platební karta. Žádné skryté poplatky. Navždy zdarma.</value></data>
+	<data name="LandingCreateAccount" xml:space="preserve"><value>Vytvořit účet</value></data>
+	<data name="TermsOfUse" xml:space="preserve"><value>Podmínky použití</value></data>
+	<data name="LandingMadeIn" xml:space="preserve"><value>Vyrobeno s ♥ v Česku</value></data>
+	<data name="RegisterTitle" xml:space="preserve"><value>Registrace</value></data>
+	<data name="RegisterFeatureUnlimited" xml:space="preserve"><value>Neomezený počet předplatných</value></data>
+	<data name="RegisterFeatureNotif" xml:space="preserve"><value>Push notifikace na každou platbu</value></data>
+	<data name="RegisterFeatureOffline" xml:space="preserve"><value>Offline přístup jako PWA</value></data>
+	<data name="RegisterFeatureData" xml:space="preserve"><value>Data pouze ve vašem prohlížeči</value></data>
+	<data name="RegisterFeatureFree" xml:space="preserve"><value>Navždy zdarma</value></data>
+	<data name="RegisterHeader" xml:space="preserve"><value>Vytvořit účet</value></data>
+	<data name="RegisterDescription" xml:space="preserve"><value>Začněte sledovat svá předplatná zdarma</value></data>
+	<data name="Username" xml:space="preserve"><value>Uživatelské jméno</value></data>
+	<data name="UsernamePlaceholder" xml:space="preserve"><value>Jan Novák</value></data>
+	<data name="PasswordMinHint" xml:space="preserve"><value>min. 6 znaků</value></data>
+	<data name="AcceptTermsPrefix" xml:space="preserve"><value>Souhlasím s</value></data>
+	<data name="RegisterButton" xml:space="preserve"><value>Vytvořit účet</value></data>
+	<data name="AlreadyHaveAccount" xml:space="preserve"><value>Již máte účet?</value></data>
+	<data name="MustAcceptTerms" xml:space="preserve"><value>Pro registraci musíte souhlasit s podmínkami použití.</value></data>
+	<data name="PasswordWeak" xml:space="preserve"><value>Slabé</value></data>
+	<data name="PasswordOk" xml:space="preserve"><value>Dobré</value></data>
+	<data name="PasswordStrong" xml:space="preserve"><value>Silné</value></data>
+	<data name="DashboardTitle" xml:space="preserve"><value>Přehled</value></data>
+	<data name="EnableNotifications" xml:space="preserve"><value>Zapnout notifikace</value></data>
+	<data name="KpiMonthlyTotal" xml:space="preserve"><value>Měsíčně celkem</value></data>
+	<data name="PerYear" xml:space="preserve"><value>ročně</value></data>
+	<data name="KpiActiveSubs" xml:space="preserve"><value>Aktivní předplatná</value></data>
+	<data name="KpiTrackedServices" xml:space="preserve"><value>sledovaných služeb</value></data>
+	<data name="KpiPaymentsThisWeek" xml:space="preserve"><value>Platby tento týden</value></data>
+	<data name="Total" xml:space="preserve"><value>celkem</value></data>
+	<data name="KpiPaymentsThisMonth" xml:space="preserve"><value>Platby tento měsíc</value></data>
+	<data name="Overdue" xml:space="preserve"><value>Po splatnosti</value></data>
+	<data name="DaysAgo" xml:space="preserve"><value>{0} d. zpět</value></data>
+	<data name="Next7Days" xml:space="preserve"><value>Příštích 7 dní</value></data>
+	<data name="NoUpcoming7" xml:space="preserve"><value>Žádné platby v příštích 7 dnech</value></data>
+	<data name="Days8To30" xml:space="preserve"><value>Za 8–30 dní</value></data>
+	<data name="NoMorePaymentsThisMonth" xml:space="preserve"><value>Žádné další platby tento měsíc</value></data>
+	<data name="ExpensesByCategory" xml:space="preserve"><value>Výdaje podle kategorie</value></data>
+	<data name="QuickActions" xml:space="preserve"><value>Rychlé akce</value></data>
+	<data name="AddSubscription" xml:space="preserve"><value>Přidat předplatné</value></data>
+	<data name="AllSubscriptions" xml:space="preserve"><value>Všechna předplatná</value></data>
+	<data name="Today" xml:space="preserve"><value>Dnes</value></data>
+	<data name="SubscriptionsTitle" xml:space="preserve"><value>Předplatná</value></data>
+	<data name="SubscriptionsCountSummary" xml:space="preserve"><value>{0} aktivních · {1} celkem</value></data>
+	<data name="Add" xml:space="preserve"><value>Přidat</value></data>
+	<data name="SearchSubscriptions" xml:space="preserve"><value>Hledat předplatné...</value></data>
+	<data name="AllCategories" xml:space="preserve"><value>Všechny kategorie</value></data>
+	<data name="All" xml:space="preserve"><value>Vše</value></data>
+	<data name="Active" xml:space="preserve"><value>Aktivní</value></data>
+	<data name="Inactive" xml:space="preserve"><value>Neaktivní</value></data>
+	<data name="Next" xml:space="preserve"><value>Příští</value></data>
+	<data name="Edit" xml:space="preserve"><value>Upravit</value></data>
+	<data name="Delete" xml:space="preserve"><value>Smazat</value></data>
+	<data name="NoResultsFor" xml:space="preserve"><value>Žádné výsledky pro „{0}"</value></data>
+	<data name="NoSubscriptionsYet" xml:space="preserve"><value>Zatím žádná předplatná</value></data>
+	<data name="NoSubscriptionsHint" xml:space="preserve"><value>Přidejte první předplatné a začněte sledovat výdaje</value></data>
+	<data name="AddFirstSubscription" xml:space="preserve"><value>Přidat první předplatné</value></data>
+	<data name="DeleteSubscriptionTitle" xml:space="preserve"><value>Smazat předplatné?</value></data>
+	<data name="DeleteSubscriptionConfirm" xml:space="preserve"><value>Opravdu smazat {0}? Tuto akci nelze vzít zpět.</value></data>
+	<data name="Cancel" xml:space="preserve"><value>Zrušit</value></data>
+	<data name="YesDelete" xml:space="preserve"><value>Ano, smazat</value></data>
+	<data name="DeleteSubscriptionError" xml:space="preserve"><value>Nepodařilo se smazat předplatné. Zkuste to prosím znovu.</value></data>
+	<data name="InDaysShort" xml:space="preserve"><value>Za {0}d.</value></data>
+	<data name="EditSubscription" xml:space="preserve"><value>Upravit předplatné</value></data>
+	<data name="NewSubscription" xml:space="preserve"><value>Nové předplatné</value></data>
+	<data name="NewSubscriptionHint" xml:space="preserve"><value>Přidejte novou opakující se platbu</value></data>
+	<data name="Back" xml:space="preserve"><value>Zpět</value></data>
+	<data name="SubscriptionNamePlaceholder" xml:space="preserve"><value>Název předplatného</value></data>
+	<data name="NextPayment" xml:space="preserve"><value>Příští platba</value></data>
+	<data name="Name" xml:space="preserve"><value>Název</value></data>
+	<data name="Description" xml:space="preserve"><value>Popis</value></data>
+	<data name="Optional" xml:space="preserve"><value>volitelný</value></data>
+	<data name="DescriptionPlaceholder" xml:space="preserve"><value>Poznámka k předplatnému</value></data>
+	<data name="Amount" xml:space="preserve"><value>Částka</value></data>
+	<data name="Currency" xml:space="preserve"><value>Měna</value></data>
+	<data name="CurrencyCzk" xml:space="preserve"><value>Koruna</value></data>
+	<data name="CurrencyEur" xml:space="preserve"><value>Euro</value></data>
+	<data name="CurrencyUsd" xml:space="preserve"><value>Dolar</value></data>
+	<data name="CurrencyGbp" xml:space="preserve"><value>Libra</value></data>
+	<data name="BillingInterval" xml:space="preserve"><value>Interval</value></data>
+	<data name="Monthly" xml:space="preserve"><value>Měsíčně</value></data>
+	<data name="Yearly" xml:space="preserve"><value>Ročně</value></data>
+	<data name="Weekly" xml:space="preserve"><value>Týdně</value></data>
+	<data name="Category" xml:space="preserve"><value>Kategorie</value></data>
+	<data name="NextBillingDate" xml:space="preserve"><value>Příští datum platby</value></data>
+	<data name="CardColor" xml:space="preserve"><value>Barva karty</value></data>
+	<data name="ActiveSubscription" xml:space="preserve"><value>Aktivní předplatné</value></data>
+	<data name="SaveChanges" xml:space="preserve"><value>Uložit změny</value></data>
+	<data name="SaveSubscriptionError" xml:space="preserve"><value>Nepodařilo se uložit předplatné. Zkuste to prosím znovu.</value></data>
+	<data name="ShareSubscription" xml:space="preserve"><value>Sdílet předplatné</value></data>
+	<data name="PersonEmail" xml:space="preserve"><value>E-mail osoby</value></data>
+	<data name="CustomSharePercent" xml:space="preserve"><value>Vlastní podíl %</value></data>
+	<data name="CustomShareHint" xml:space="preserve"><value>(nepovinné, jinak rovný díl)</value></data>
+	<data name="InviteSent" xml:space="preserve"><value>Pozvánka byla odeslána.</value></data>
+	<data name="SendInvite" xml:space="preserve"><value>Odeslat pozvánku</value></data>
+	<data name="EnterEmail" xml:space="preserve"><value>Zadejte e-mail.</value></data>
+	<data name="AccountSettings" xml:space="preserve"><value>Nastavení účtu</value></data>
+	<data name="AccountSettingsHint" xml:space="preserve"><value>Spravujte informace o svém profilu a preference.</value></data>
+	<data name="Loading" xml:space="preserve"><value>Načítám...</value></data>
+	<data name="DisplayName" xml:space="preserve"><value>Zobrazované jméno</value></data>
+	<data name="PreferredCurrency" xml:space="preserve"><value>Preferovaná měna</value></data>
+	<data name="PreferredCurrencyHint" xml:space="preserve"><value>(default pro nová předplatná)</value></data>
+	<data name="NotifyBeforePayment" xml:space="preserve"><value>Upozornit před platbou</value></data>
+	<data name="DaysBeforeOption" xml:space="preserve"><value>{0} den(dní) předem</value></data>
+	<data name="SendEmailNotifications" xml:space="preserve"><value>Zasílat e-mailové upozornění na blížící se platby</value></data>
+	<data name="BankAccountIban" xml:space="preserve"><value>Bankovní účet (IBAN)</value></data>
+	<data name="BankAccountIbanHint" xml:space="preserve"><value>pro přijímání plateb od sdílejících</value></data>
+	<data name="ChangeEmail" xml:space="preserve"><value>Změna e-mailu</value></data>
+	<data name="CurrentEmail" xml:space="preserve"><value>Současný e-mail</value></data>
+	<data name="NewEmail" xml:space="preserve"><value>Nový e-mail</value></data>
+	<data name="EmailChangeLinkSent" xml:space="preserve"><value>Na novou adresu byl odeslán ověřovací odkaz. Zkontrolujte schránku.</value></data>
+	<data name="Sending" xml:space="preserve"><value>Odesílám...</value></data>
+	<data name="SendVerificationLink" xml:space="preserve"><value>Odeslat ověřovací odkaz</value></data>
+	<data name="ProfileUpdated" xml:space="preserve"><value>Profil byl úspěšně aktualizován.</value></data>
+	<data name="Saving" xml:space="preserve"><value>Ukládám...</value></data>
+	<data name="WantToChangePassword" xml:space="preserve"><value>Chcete změnit heslo?</value></data>
+	<data name="GoToChangePassword" xml:space="preserve"><value>Přejít na změnu hesla</value></data>
+	<data name="DataExport" xml:space="preserve"><value>Export dat</value></data>
+	<data name="DataExportHint" xml:space="preserve"><value>Stáhněte si kopii všech dat, která o vás appka ukládá.</value></data>
+	<data name="DownloadMyData" xml:space="preserve"><value>Stáhnout moje data (JSON)</value></data>
+	<data name="DangerZone" xml:space="preserve"><value>Nebezpečná zóna</value></data>
+	<data name="DangerZoneHint" xml:space="preserve"><value>Tyto akce ovlivní přístup k vašemu účtu.</value></data>
+	<data name="DeactivateAccount" xml:space="preserve"><value>Deaktivovat účet</value></data>
+	<data name="DeleteAccountPermanently" xml:space="preserve"><value>Trvale smazat účet</value></data>
+	<data name="DeactivateConfirmTitle" xml:space="preserve"><value>Deaktivovat účet?</value></data>
+	<data name="DeactivateConfirmText" xml:space="preserve"><value>Účet zůstane zachovaný, ale nebudete se moci přihlásit. Reaktivujete ho příštím přihlášením.</value></data>
+	<data name="EnterPasswordToConfirm" xml:space="preserve"><value>Zadejte heslo pro potvrzení</value></data>
+	<data name="YesDeactivate" xml:space="preserve"><value>Ano, deaktivovat</value></data>
+	<data name="DeleteAccountConfirmTitle" xml:space="preserve"><value>Trvale smazat účet?</value></data>
+	<data name="DeleteAccountIrreversible1" xml:space="preserve"><value>Tato akce je</value></data>
+	<data name="DeleteAccountIrreversible2" xml:space="preserve"><value>nevratná</value></data>
+	<data name="DeleteAccountIrreversible3" xml:space="preserve"><value>. Smažou se všechna vaše data včetně předplatných.</value></data>
+	<data name="YesDeleteForever" xml:space="preserve"><value>Ano, smazat navždy</value></data>
+	<data name="NameCannotBeEmpty" xml:space="preserve"><value>Jméno nemůže být prázdné.</value></data>
+	<data name="SaveProfileError" xml:space="preserve"><value>Nepodařilo se uložit změny.</value></data>
+	<data name="EnterNewEmail" xml:space="preserve"><value>Zadejte nový e-mail.</value></data>
+	<data name="EmailChangeError" xml:space="preserve"><value>Nepodařilo se odeslat ověřovací odkaz. Zkontrolujte, že e-mail není již použit.</value></data>
+	<data name="WrongPassword" xml:space="preserve"><value>Nesprávné heslo.</value></data>
+	<data name="SharedSubscriptionsTitle" xml:space="preserve"><value>Sdílená předplatná</value></data>
+	<data name="SharedSubscriptionsHint" xml:space="preserve"><value>Předplatná, o která se dělíte s ostatními.</value></data>
+	<data name="PendingInvites" xml:space="preserve"><value>Čekající pozvánky</value></data>
+	<data name="FromOwnerYourShare" xml:space="preserve"><value>Od {0} · Váš podíl:</value></data>
+	<data name="Accept" xml:space="preserve"><value>Přijmout</value></data>
+	<data name="Decline" xml:space="preserve"><value>Odmítnout</value></data>
+	<data name="SharingWithOthers" xml:space="preserve"><value>Sdílím s ostatními</value></data>
+	<data name="CancelShare" xml:space="preserve"><value>Zrušit</value></data>
+	<data name="NotSharingYet" xml:space="preserve"><value>Zatím nesdílíte žádné předplatné.</value></data>
+	<data name="SharedWithMe" xml:space="preserve"><value>Sdílí se mnou ostatní</value></data>
+	<data name="Owner" xml:space="preserve"><value>Vlastník</value></data>
+	<data name="QrPayment" xml:space="preserve"><value>QR platba</value></data>
+	<data name="NobodySharesWithYou" xml:space="preserve"><value>Nikdo s vámi zatím nesdílí předplatné.</value></data>
+	<data name="Close" xml:space="preserve"><value>Zavřít</value></data>
+	<data name="StatusPending" xml:space="preserve"><value>čeká na odpověď</value></data>
+	<data name="StatusActive" xml:space="preserve"><value>aktivní</value></data>
+	<data name="StatusDeclined" xml:space="preserve"><value>odmítnuto</value></data>
+	<data name="OwnerNoBankAccount" xml:space="preserve"><value>Vlastník nemá nastavený bankovní účet pro platby.</value></data>
+	<data name="ActiveSessionsTitle" xml:space="preserve"><value>Aktivní přihlášení</value></data>
+	<data name="ActiveSessionsHint" xml:space="preserve"><value>Přehled zařízení, na kterých jste přihlášeni.</value></data>
+	<data name="RevokeOtherDevices" xml:space="preserve"><value>Odhlásit ostatní zařízení</value></data>
+	<data name="ThisDevice" xml:space="preserve"><value>Toto zařízení</value></data>
+	<data name="SignedInAt" xml:space="preserve"><value>přihlášeno</value></data>
+	<data name="SignOut" xml:space="preserve"><value>Odhlásit</value></data>
+	<data name="UnknownDevice" xml:space="preserve"><value>Neznámé zařízení</value></data>
+	<data name="UnknownBrowser" xml:space="preserve"><value>Neznámý prohlížeč</value></data>
+	<data name="UnknownOs" xml:space="preserve"><value>Neznámý systém</value></data>
+	<data name="BrowserOnOs" xml:space="preserve"><value>{0} na {1}</value></data>
+	<data name="AdminPanel" xml:space="preserve"><value>Admin panel</value></data>
+	<data name="EmailNotConfirmed" xml:space="preserve"><value>Váš e-mail není potvrzený. Zkontrolujte prosím svou schránku.</value></data>
+	<data name="ResentCheckmark" xml:space="preserve"><value>Odesláno ✓</value></data>
+	<data name="ResendConfirmation" xml:space="preserve"><value>Odeslat znovu</value></data>
+	<data name="NoAccessToPage" xml:space="preserve"><value>Nemáte přístup k této stránce.</value></data>
+	<data name="PageNotFound" xml:space="preserve"><value>Stránka nenalezena.</value></data>
+	<data name="BackHome" xml:space="preserve"><value>Zpět domů</value></data>
+	<data name="AdminOverview" xml:space="preserve"><value>Admin přehled</value></data>
+	<data name="AdminOverviewHint" xml:space="preserve"><value>Souhrnná data celé aplikace</value></data>
+	<data name="AppLogs" xml:space="preserve"><value>Logy aplikace</value></data>
+	<data name="UserManagement" xml:space="preserve"><value>Správa uživatelů</value></data>
+	<data name="TotalUsers" xml:space="preserve"><value>Celkem uživatelů</value></data>
+	<data name="ConfirmedEmailsLabel" xml:space="preserve"><value>Potvrzené e-maily</value></data>
+	<data name="ActiveLower" xml:space="preserve"><value>aktivních</value></data>
+	<data name="UsersTitle" xml:space="preserve"><value>Uživatelé</value></data>
+	<data name="TotalUsersCount" xml:space="preserve"><value>{0} uživatelů celkem</value></data>
+	<data name="BackToOverview" xml:space="preserve"><value>Zpět na přehled</value></data>
+	<data name="SubscriptionsCount" xml:space="preserve"><value>{0} předplatných</value></data>
+	<data name="DeleteUserTitle" xml:space="preserve"><value>Smazat uživatele?</value></data>
+	<data name="DeleteUserConfirm" xml:space="preserve"><value>Opravdu smazat {0} ({1})? Smažou se i všechna jeho předplatná. Tuto akci nelze vzít zpět.</value></data>
+	<data name="LastEntriesCount" xml:space="preserve"><value>Posledních {0} záznamů</value></data>
+	<data name="ForgotPasswordTitle" xml:space="preserve"><value>Zapomenuté heslo</value></data>
+	<data name="ForgotPasswordHint" xml:space="preserve"><value>Zadejte e-mail a pošleme vám odkaz na reset hesla.</value></data>
+	<data name="ForgotPasswordSent" xml:space="preserve"><value>Pokud účet existuje, byl odeslán e-mail s odkazem na reset hesla.</value></data>
+	<data name="BackToLogin" xml:space="preserve"><value>Zpět na přihlášení</value></data>
+	<data name="SendLink" xml:space="preserve"><value>Odeslat odkaz</value></data>
+	<data name="ChangePasswordTitle" xml:space="preserve"><value>Změna hesla</value></data>
+	<data name="ChangePasswordHint" xml:space="preserve"><value>Nastavte si nové heslo ke svému účtu.</value></data>
+	<data name="PasswordChanged" xml:space="preserve"><value>Heslo bylo úspěšně změněno.</value></data>
+	<data name="CurrentPassword" xml:space="preserve"><value>Současné heslo</value></data>
+	<data name="NewPassword" xml:space="preserve"><value>Nové heslo</value></data>
+	<data name="ConfirmNewPassword" xml:space="preserve"><value>Potvrzení nového hesla</value></data>
+	<data name="ChangePasswordButton" xml:space="preserve"><value>Změnit heslo</value></data>
+	<data name="PasswordsDontMatch" xml:space="preserve"><value>Nová hesla se neshodují.</value></data>
+	<data name="PasswordTooShort" xml:space="preserve"><value>Heslo musí mít alespoň 6 znaků.</value></data>
+	<data name="ChangePasswordError" xml:space="preserve"><value>Nepodařilo se změnit heslo. Zkontrolujte současné heslo.</value></data>
+	<data name="ResetPasswordTitle" xml:space="preserve"><value>Nové heslo</value></data>
+	<data name="ResetPasswordHint" xml:space="preserve"><value>Zadejte a potvrďte nové heslo ke svému účtu.</value></data>
+	<data name="InvalidLink" xml:space="preserve"><value>Odkaz je neplatný – chybí potřebné údaje.</value></data>
+	<data name="ConfirmPassword" xml:space="preserve"><value>Potvrzení hesla</value></data>
+	<data name="SetNewPassword" xml:space="preserve"><value>Nastavit nové heslo</value></data>
+	<data name="ConfirmEmailChangeTitle" xml:space="preserve"><value>Potvrzení změny e-mailu</value></data>
+	<data name="Verifying" xml:space="preserve"><value>Ověřuji...</value></data>
+	<data name="EmailChangedPleaseSignIn" xml:space="preserve"><value>E-mail byl úspěšně změněn. Nyní se prosím znovu přihlaste.</value></data>
+	<data name="BackToSettings" xml:space="preserve"><value>Zpět do nastavení</value></data>
+	<data name="LinkExpiredOrInvalid" xml:space="preserve"><value>Odkaz je neplatný nebo vypršel.</value></data>
+	<data name="ConfirmEmailTitle" xml:space="preserve"><value>Potvrzení e-mailu</value></data>
+	<data name="VerifyingEmail" xml:space="preserve"><value>Ověřuji e-mail...</value></data>
+	<data name="EmailConfirmedSuccess" xml:space="preserve"><value>E-mail byl úspěšně potvrzen.</value></data>
+	<data name="ContinueToApp" xml:space="preserve"><value>Pokračovat do aplikace</value></data>
+	<data name="UnexpectedServerResponse" xml:space="preserve"><value>Neočekávaná odpověď serveru.</value></data>
+	<data name="CannotConnectToServer" xml:space="preserve"><value>Nelze se připojit k serveru. Zkontrolujte připojení.</value></data>
+	<data name="CannotConnectToServerShort" xml:space="preserve"><value>Nelze se připojit k serveru.</value></data>
+	<data name="ErrorWithCode" xml:space="preserve"><value>Chyba {0}.</value></data>
+	<data name="NotSignedIn" xml:space="preserve"><value>Nejste přihlášeni.</value></data>
+	<data name="InDaysBrowserNotif" xml:space="preserve"><value>Za {0} dny</value></data>
+	<data name="PushNotifTitle" xml:space="preserve"><value>SubTracker Pro – Blížící se platba</value></data>
+	<data name="TwoFactorTitle" xml:space="preserve"><value>Dvoufaktorové ověření</value></data>
+	<data name="EnterRecoveryCode" xml:space="preserve"><value>Zadejte jeden ze svých recovery kódů.</value></data>
+	<data name="EnterAuthenticatorCode" xml:space="preserve"><value>Zadejte 6místný kód z autentikátor aplikace.</value></data>
+	<data name="RecoveryCode" xml:space="preserve"><value>Recovery kód</value></data>
+	<data name="VerificationCode" xml:space="preserve"><value>Ověřovací kód</value></data>
+	<data name="Verifying" xml:space="preserve"><value>Ověřuji...</value></data>
+	<data name="Verify" xml:space="preserve"><value>Ověřit</value></data>
+	<data name="UseAuthenticatorInstead" xml:space="preserve"><value>Použít kód z aplikace</value></data>
+	<data name="UseRecoveryCodeInstead" xml:space="preserve"><value>Použít recovery kód</value></data>
+	<data name="EnterCode" xml:space="preserve"><value>Zadejte kód.</value></data>
+	<data name="TwoFactorEnabled" xml:space="preserve"><value>Dvoufaktorové ověření je zapnuté.</value></data>
+	<data name="RegenerateRecoveryCodes" xml:space="preserve"><value>Vygenerovat nové recovery kódy</value></data>
+	<data name="DisableTwoFactor" xml:space="preserve"><value>Vypnout dvoufaktorové ověření</value></data>
+	<data name="TwoFactorHint" xml:space="preserve"><value>Zvyšte bezpečnost účtu vyžadováním ověřovacího kódu při přihlášení.</value></data>
+	<data name="EnableTwoFactor" xml:space="preserve"><value>Zapnout dvoufaktorové ověření</value></data>
+	<data name="ScanQrCode" xml:space="preserve"><value>Naskenujte QR kód aplikací Google Authenticator, Authy nebo podobnou.</value></data>
+	<data name="OrEnterKeyManually" xml:space="preserve"><value>Nebo zadejte klíč ručně</value></data>
+	<data name="ConfirmAndEnable" xml:space="preserve"><value>Potvrdit a zapnout</value></data>
+	<data name="RecoveryCodesTitle" xml:space="preserve"><value>Vaše recovery kódy</value></data>
+	<data name="RecoveryCodesHint" xml:space="preserve"><value>Uložte si tyto kódy na bezpečné místo. Každý lze použít jen jednou pro přihlášení, pokud ztratíte přístup k autentikátoru.</value></data>
+	<data name="IveSavedThem" xml:space="preserve"><value>Uložil(a) jsem si je</value></data>
+	<data name="RegenerateRecoveryCodesHint" xml:space="preserve"><value>Staré recovery kódy přestanou platit.</value></data>
+	<data name="Regenerate" xml:space="preserve"><value>Vygenerovat</value></data>
+	<data name="DisableTwoFactorHint" xml:space="preserve"><value>Váš účet bude méně zabezpečený.</value></data>
+	<data name="YesDisable" xml:space="preserve"><value>Ano, vypnout</value></data>
+	<data name="InvalidTwoFactorCode" xml:space="preserve"><value>Neplatný ověřovací kód.</value></data>
+	<data name="ForceDisable2Fa" xml:space="preserve"><value>Vynutit vypnutí 2FA</value></data>
+	<data name="ForceDisable2FaTitle" xml:space="preserve"><value>Vypnout 2FA uživateli?</value></data>
+	<data name="ForceDisable2FaConfirm" xml:space="preserve"><value>Opravdu vypnout dvoufaktorové ověření uživateli {0}? Použij jen pokud ztratili přístup k autentikátoru i recovery kódům.</value></data>
+	<data name="Confirm" xml:space="preserve"><value>Potvrdit</value></data>
+	<data name="CategoryStreaming" xml:space="preserve"><value>Streaming</value></data>
+	<data name="CategorySoftware" xml:space="preserve"><value>Software</value></data>
+	<data name="CategoryCloud" xml:space="preserve"><value>Cloud</value></data>
+	<data name="CategoryGaming" xml:space="preserve"><value>Gaming</value></data>
+	<data name="CategoryMusic" xml:space="preserve"><value>Hudba</value></data>
+	<data name="CategoryNews" xml:space="preserve"><value>Zprávy</value></data>
+	<data name="CategoryFitness" xml:space="preserve"><value>Fitness</value></data>
+	<data name="CategoryOther" xml:space="preserve"><value>Ostatní</value></data>
+	<data name="ForgotPasswordLink" xml:space="preserve"><value>Zapomenuté heslo?</value></data>
+	<data name="MockStreaming" xml:space="preserve"><value>Streamovací služba</value></data>
+	<data name="MockMusic" xml:space="preserve"><value>Hudební předplatné</value></data>
+	<data name="MockDesignSuite" xml:space="preserve"><value>Grafický balíček</value></data>
+	<data name="MockCloudStorage" xml:space="preserve"><value>Cloudové úložiště</value></data>
 </root>

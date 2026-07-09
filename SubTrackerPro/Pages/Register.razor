@@ -1,25 +1,27 @@
 @page "/register"
 @layout AuthLayout
 @attribute [AllowAnonymous]
+@using SubTrackerPro.Resources
 @inject AuthService Auth
 @inject CustomAuthStateProvider AuthState
 @inject NavigationManager Nav
+@inject IStringLocalizer<SharedResources> Loc
 
-<PageTitle>Registrace – SubTracker Pro</PageTitle>
+<PageTitle>@Loc["RegisterTitle"] – SubTracker Pro</PageTitle>
 
 <div class="auth-page">
     <div class="auth-left">
         <div class="auth-left__content">
             <a href="/" class="topnav__brand auth-brand">
-                <div class="brand-mark">S</div>
+                <img src="/logo.png" alt="SubTrackerPro" class="brand-mark" />
                 <span>SubTracker<em>Pro</em></span>
             </a>
             <div class="auth-features">
-                <div class="af-item"><span class="af-check">✓</span> Neomezený počet předplatných</div>
-                <div class="af-item"><span class="af-check">✓</span> Push notifikace na každou platbu</div>
-                <div class="af-item"><span class="af-check">✓</span> Offline přístup jako PWA</div>
-                <div class="af-item"><span class="af-check">✓</span> Data pouze ve vašem prohlížeči</div>
-                <div class="af-item"><span class="af-check">✓</span> Navždy zdarma</div>
+                <div class="af-item"><span class="af-check">✓</span> @Loc["RegisterFeatureUnlimited"]</div>
+                <div class="af-item"><span class="af-check">✓</span> @Loc["RegisterFeatureNotif"]</div>
+                <div class="af-item"><span class="af-check">✓</span> @Loc["RegisterFeatureOffline"]</div>
+                <div class="af-item"><span class="af-check">✓</span> @Loc["RegisterFeatureData"]</div>
+                <div class="af-item"><span class="af-check">✓</span> @Loc["RegisterFeatureFree"]</div>
             </div>
             <div class="auth-orb auth-orb--1"></div>
             <div class="auth-orb auth-orb--2"></div>
@@ -29,34 +31,34 @@
     <div class="auth-right">
         <div class="auth-card">
             <div class="auth-card__header">
-                <h1>Vytvořit účet</h1>
-                <p>Začněte sledovat svá předplatná zdarma</p>
+                <h1>@Loc["RegisterHeader"]</h1>
+                <p>@Loc["RegisterDescription"]</p>
             </div>
 
             @if (!string.IsNullOrEmpty(error))
             {
                 <div class="auth-error">
-                    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-9v4H9V9h2zm0-2V5H9v2h2z"/></svg>
+                    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-9v4H9V9h2zm0-2V5H9v2h2z" /></svg>
                     @error
                 </div>
             }
 
             <form @onsubmit="DoRegister" class="auth-form">
                 <div class="field">
-                    <label>Uživatelské jméno</label>
-                    <input type="text" @bind="username" placeholder="Jan Novák" autocomplete="name" />
+                    <label>@Loc["Username"]</label>
+                    <input type="text" @bind="username" placeholder="@Loc["UsernamePlaceholder"]" autocomplete="name" />
                 </div>
                 <div class="field">
-                    <label>E-mail</label>
-                    <input type="email" @bind="email" placeholder="vas@email.cz" autocomplete="email" />
+                    <label>@Loc["Email"]</label>
+                    <input type="email" @bind="email" placeholder="@Loc["EmailPlaceholder"]" autocomplete="email" />
                 </div>
                 <div class="field">
-                    <label>Heslo <span class="field__hint">min. 6 znaků</span></label>
+                    <label>@Loc["Password"] <span class="field__hint">@Loc["PasswordMinHint"]</span></label>
                     <div class="password-wrap">
                         <input type="@(showPw ? "text" : "password")" @bind="password"
                                placeholder="••••••••" autocomplete="new-password" />
                         <button type="button" class="pw-toggle" @onclick="() => showPw = !showPw">
-                            @(showPw ? "Skrýt" : "Zobrazit")
+                            @(showPw ? Loc["HidePassword"] : Loc["ShowPassword"])
                         </button>
                     </div>
                     @if (password.Length > 0)
@@ -70,7 +72,7 @@
                 <div class="field field--full">
                     <label class="toggle-label">
                         <InputCheckbox @bind-Value="acceptedTerms" />
-                        Souhlasím s <a href="/terms" target="_blank" style="color:var(--brand-lite);">podmínkami použití</a>
+                        @Loc["AcceptTermsPrefix"] <a href="/terms" target="_blank" style="color:var(--brand-lite);">@Loc["TermsOfUse"]</a>
                     </label>
                 </div>
 
@@ -81,14 +83,14 @@
                     }
                     else
                     {
-                        <span>Vytvořit účet →</span>
+                        <span>@Loc["RegisterButton"] →</span>
                     }
                 </button>
             </form>
 
             <div class="auth-card__footer">
-                Již máte účet?
-                <a href="/login">Přihlásit se</a>
+                @Loc["AlreadyHaveAccount"]
+                <a href="/login">@Loc["LandingLogin"]</a>
             </div>
         </div>
     </div>
@@ -96,7 +98,7 @@
 
 @code {
     private string username = "";
-    private string email    = "";
+    private string email = "";
     private string password = "";
     private string? error;
     private bool loading;
@@ -105,12 +107,13 @@
 
     private async Task DoRegister()
     {
-        error   = null;
+        error = null;
         loading = true;
-        
+
         if (!acceptedTerms)
         {
-            error = "Pro registraci musíte souhlasit s podmínkami použití.";
+            error = Loc["MustAcceptTerms"];
+            loading = false;
             return;
         }
 
@@ -122,22 +125,22 @@
         }
         else
         {
-            error   = err;
+            error = err;
             loading = false;
         }
     }
 
     private string GetPwClass() => password.Length switch
     {
-        < 6  => "pw-strength__bar--weak",
+        < 6 => "pw-strength__bar--weak",
         < 10 => "pw-strength__bar--ok",
-        _    => "pw-strength__bar--strong"
+        _ => "pw-strength__bar--strong"
     };
 
     private string GetPwLabel() => password.Length switch
     {
-        < 6  => "Slabé",
-        < 10 => "Dobré",
-        _    => "Silné"
+        < 6 => Loc["PasswordWeak"],
+        < 10 => Loc["PasswordOk"],
+        _ => Loc["PasswordStrong"]
     };
 }

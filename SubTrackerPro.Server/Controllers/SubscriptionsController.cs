@@ -94,6 +94,11 @@ public class SubscriptionsController : ControllerBase
             .FirstOrDefaultAsync(s => s.Id == id && s.UserId == CurrentUserId);
         if (entity is null) return NotFound();
 
+        var relatedShares = await _db.SubscriptionShares
+            .Where(sh => sh.SubscriptionId == id)
+            .ToListAsync();
+        _db.SubscriptionShares.RemoveRange(relatedShares);
+
         _db.Subscriptions.Remove(entity);
         await _db.SaveChangesAsync();
         return NoContent();

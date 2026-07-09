@@ -1,17 +1,19 @@
+@using SubTrackerPro.Resources
 @inject AuthService Auth
 @inject NavigationManager Nav
 @inject CustomAuthStateProvider AuthState
+@inject IStringLocalizer<SharedResources> Loc
 
 <nav class="topnav">
     <div class="topnav__left">
         <a href="/dashboard" class="topnav__brand">
-            <div class="brand-mark">S</div>
+            <img src="/logo.png" alt="SubTrackerPro" class="brand-mark" />
             <span>SubTracker<em>Pro</em></span>
         </a>
         <div class="topnav__links">
-            <NavLink href="/dashboard" Match="NavLinkMatch.All">Přehled</NavLink>
-            <NavLink href="/subscriptions">Předplatná</NavLink>
-            <NavLink href="/add">+ Přidat</NavLink>
+            <NavLink href="/dashboard" Match="NavLinkMatch.All">@Loc["DashboardTitle"]</NavLink>
+            <NavLink href="/subscriptions">@Loc["SubscriptionsTitle"]</NavLink>
+            <NavLink href="/add">+ @Loc["Add"]</NavLink>
         </div>
     </div>
 
@@ -20,17 +22,17 @@
         <AuthorizeView>
             <Authorized>
                 <div class="user-menu" @onclick="ToggleMenu">
-                    <div class="avatar">@context.User.Identity!.Name?[..2].ToUpper()</div>
+                    <div class="avatar">@GetInitials(context.User.Identity!.Name)</div>
                     <span class="user-name">@context.User.Identity!.Name</span>
                     <svg class="chevron @(menuOpen ? "open" : "")" viewBox="0 0 16 16" fill="currentColor">
-                        <path d="M4 6l4 4 4-4"/>
+                        <path d="M4 6l4 4 4-4" />
                     </svg>
                 </div>
                 @if (menuOpen)
                 {
                     <div class="user-dropdown">
                         <div class="user-dropdown__header">
-                            <div class="avatar avatar--lg">@context.User.Identity!.Name?[..2].ToUpper()</div>
+                            <div class="avatar avatar--lg">@GetInitials(context.User.Identity!.Name)</div>
                             <div>
                                 <div class="dropdown-name">@context.User.Identity!.Name</div>
                                 <div class="dropdown-plan">@context.User.FindFirst("plan")?.Value</div>
@@ -43,7 +45,7 @@
                                     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
                                         <path d="M8 1l6 3v4c0 3.5-2.5 6-6 7-3.5-1-6-3.5-6-7V4l6-3z" />
                                     </svg>
-                                    Admin panel
+                                    @Loc["AdminPanel"]
                                 </a>
                             </ChildContent>
                         </AuthorizeView>
@@ -53,21 +55,29 @@
                                 <path d="M8 10a2 2 0 100-4 2 2 0 000 4z" />
                                 <path d="M13 8.5a1 1 0 01-.2.6l-.7.9c.1.4.1.7 0 1.1l.7.9c.2.3.1.7-.1.9l-.9.7c-.2.2-.6.2-.9.1l-1-.4c-.3.2-.7.3-1 .4l-.2 1c0 .3-.3.6-.6.6H6.5c-.3 0-.6-.3-.6-.6l-.2-1c-.4-.1-.7-.2-1-.4l-1 .4c-.3.1-.7 0-.9-.1l-.9-.7c-.2-.2-.3-.6-.1-.9l.7-.9c-.1-.4-.1-.7 0-1.1l-.7-.9a.7.7 0 01.1-.9l.9-.7c.2-.2.6-.2.9-.1l1 .4c.3-.2.6-.3 1-.4l.2-1c0-.3.3-.6.6-.6h1.5c.3 0 .6.3.6.6l.2 1c.3.1.7.2 1 .4l1-.4c.3-.1.7 0 .9.1l.9.7c.2.2.3.6.1.9l-.7.9c.1.3.1.7 0 1.1z" />
                             </svg>
-                            Nastavení účtu
+                            @Loc["AccountSettings"]
                         </a>
                         <a href="/sessions" class="dropdown-item" @onclick="ToggleMenu">
                             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
                                 <rect x="2" y="3" width="12" height="8" rx="1" />
                                 <path d="M6 13h4M8 11v2" />
                             </svg>
-                            Aktivní přihlášení
+                            @Loc["ActiveSessionsTitle"]
+                        </a>
+                        <a href="/shared" class="dropdown-item" @onclick="ToggleMenu">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="5" cy="5" r="2" />
+                                <circle cx="11" cy="11" r="2" />
+                                <path d="M6.5 6.5l3 3" />
+                            </svg>
+                            @Loc["SharedSubscriptionsTitle"]
                         </a>
                         <div class="user-dropdown__divider"></div>
                         <button class="dropdown-item dropdown-item--danger" @onclick="Logout">
                             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-                                <path d="M10 3h3a1 1 0 011 1v8a1 1 0 01-1 1h-3M7 10l3-3-3-3M10 8H3"/>
+                                <path d="M10 3h3a1 1 0 011 1v8a1 1 0 01-1 1h-3M7 10l3-3-3-3M10 8H3" />
                             </svg>
-                            Odhlásit se
+                            @Loc["SignOut"]
                         </button>
                     </div>
                     <div class="dropdown-backdrop" @onclick="() => menuOpen = false"></div>
@@ -80,6 +90,12 @@
 @code {
     private bool menuOpen;
     private void ToggleMenu() => menuOpen = !menuOpen;
+
+    private static string GetInitials(string? name)
+    {
+        if (string.IsNullOrEmpty(name)) return "";
+        return name.Length >= 2 ? name[..2].ToUpper() : name.ToUpper();
+    }
 
     private async Task Logout()
     {

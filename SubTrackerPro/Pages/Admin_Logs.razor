@@ -1,0 +1,63 @@
+﻿@page "/admin/logs"
+@attribute [Authorize(Roles = "Admin")]
+@using SubTrackerPro.Resources
+@inject IHttpClientFactory HttpFactory
+@inject IStringLocalizer<SharedResources> Loc
+
+<div class="page">
+    <div class="page__header">
+        <div>
+            <h1>@Loc["AppLogs"]</h1>
+            <p class="page__sub">@string.Format(Loc["LastEntriesCount"], logs.Count)</p>
+        </div>
+        <a href="/admin" class="btn-secondary">@Loc["BackToOverview"]</a>
+    </div>
+
+    @if (isLoading)
+    {
+        <p style="color:var(--tx2);">@Loc["Loading"]</p>
+    }
+    else
+    {
+        <div class="dash-section">
+            @foreach (var log in logs)
+            {
+                <div class="event-row">
+                    <div class="event-dot" style="background: @LevelColor(log.Level)"></div>
+                    <div class="event-info">
+                        <span class="event-name">@log.Message</span>
+                        <span class="event-cat">@log.Level · @log.Timestamp</span>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<LogEntry> logs = new();
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.GetAsync("api/admin/logs?lines=200");
+        if (response.IsSuccessStatusCode)
+            logs = await response.Content.ReadFromJsonAsync<List<LogEntry>>() ?? new();
+        isLoading = false;
+    }
+
+    private static string LevelColor(string level) => level switch
+    {
+        "Error" or "Fatal" => "var(--err)",
+        "Warning" => "var(--warn)",
+        _ => "var(--tx3)"
+    };
+
+    public class LogEntry
+    {
+        public string Timestamp { get; set; } = "";
+        public string Level { get; set; } = "";
+        public string Message { get; set; } = "";
+    }
+}

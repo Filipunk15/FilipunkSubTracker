@@ -1,27 +1,33 @@
 ﻿@page "/confirm-email"
+@using SubTrackerPro.Resources
 @inject AuthService Auth
+@inject IStringLocalizer<SharedResources> Loc
 
 <div class="auth-shell auth-page" style="justify-content:center; align-items:center;">
     <div class="auth-card">
         <div class="auth-card__header" style="text-align:center;">
-            <h1>Potvrzení e-mailu</h1>
+            <h1>@Loc["ConfirmEmailTitle"]</h1>
         </div>
 
         @if (isLoading)
         {
-            <p style="color:var(--tx2); text-align:center;">Ověřuji e-mail...</p>
+            <p style="color:var(--tx2); text-align:center;">@Loc["VerifyingEmail"]</p>
         }
         else if (success)
         {
             <div class="auth-error" style="background:rgba(16,185,129,.08); border-color:rgba(16,185,129,.2); color:var(--ok);">
-                ✅ E-mail byl úspěšně potvrzen.
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="M22 4 12 14.01l-3-3" /></svg>
+                @Loc["EmailConfirmedSuccess"]
             </div>
-            <a href="/dashboard" class="btn-cta btn-cta--full">Pokračovat do aplikace</a>
+            <a href="/dashboard" class="btn-cta btn-cta--full">@Loc["ContinueToApp"]</a>
         }
         else
         {
-            <div class="auth-error">⚠️ @errorMessage</div>
-            <a href="/login" class="btn-ghost btn-ghost--lg" style="width:100%; justify-content:center;">Zpět na přihlášení</a>
+            <div class="auth-error">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                @errorMessage
+            </div>
+            <a href="/login" class="btn-ghost btn-ghost--lg" style="width:100%; justify-content:center;">@Loc["BackToLogin"]</a>
         }
     </div>
 </div>
@@ -39,7 +45,7 @@
         if (string.IsNullOrEmpty(Email) || string.IsNullOrEmpty(Token))
         {
             isLoading = false;
-            errorMessage = "Odkaz je neplatný – chybí potřebné údaje.";
+            errorMessage = Loc["InvalidLink"];
             return;
         }
 

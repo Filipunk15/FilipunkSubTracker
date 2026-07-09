@@ -10,6 +10,8 @@ public class AdminUserResponse
     public DateTime CreatedAt { get; set; }
     public bool IsAdmin { get; set; }
     public int SubscriptionCount { get; set; }
+
+    public bool TwoFactorEnabled { get; set; }
 }
 
 public class UpdatePlanRequest

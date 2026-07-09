@@ -6,6 +6,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.JSInterop;
 using SubTrackerPro;
 using SubTrackerPro.Auth;
+using SubTrackerPro.Resources;
 using SubTrackerPro.Services;
 using System.Globalization;
 
@@ -19,24 +20,25 @@ var apiUrl = builder.Configuration["ApiBaseUrl"]
 
 // ── JWT handler (adds Bearer token to every request) ───────
 builder.Services.AddTransient<JwtHttpHandler>();
+builder.Services.AddTransient<LanguageHttpHandler>();
 
-// ── HTTP client for the API (with JWT handler) ─────────────
 builder.Services.AddHttpClient("API", client =>
     client.BaseAddress = new Uri(apiUrl.TrimEnd('/') + "/"))
+    .AddHttpMessageHandler<LanguageHttpHandler>()
     .AddHttpMessageHandler<JwtHttpHandler>();
 
-// ── HTTP client without JWT (for auth endpoints) ───────────
 builder.Services.AddHttpClient("Auth", client =>
-    client.BaseAddress = new Uri(apiUrl.TrimEnd('/') + "/"));
+    client.BaseAddress = new Uri(apiUrl.TrimEnd('/') + "/"))
+    .AddHttpMessageHandler<LanguageHttpHandler>();
 
 // ── App services ───────────────────────────────────────────
 builder.Services.AddScoped<AuthService>(sp =>
 {
     var factory = sp.GetRequiredService<IHttpClientFactory>();
-    var js      = sp.GetRequiredService<Microsoft.JSInterop.IJSRuntime>();
-    return new AuthService(factory.CreateClient("Auth"), js);
+    var js = sp.GetRequiredService<IJSRuntime>();
+    var loc = sp.GetRequiredService<IStringLocalizer<SharedResources>>();
+    return new AuthService(factory.CreateClient("Auth"), js, loc);
 });
-
 builder.Services.AddScoped<SubscriptionService>(sp =>
 {
     var factory = sp.GetRequiredService<IHttpClientFactory>();
@@ -49,6 +51,13 @@ builder.Services.AddScoped<CurrencyService>(sp =>
 {
     var factory = sp.GetRequiredService<IHttpClientFactory>();
     return new CurrencyService(factory.CreateClient("API"));
+});
+
+builder.Services.AddScoped<SharingService>(sp =>
+{
+    var factory = sp.GetRequiredService<IHttpClientFactory>();
+    var loc = sp.GetRequiredService<IStringLocalizer<SharedResources>>();
+    return new SharingService(factory.CreateClient("API"), loc);
 });
 
 builder.Services.AddScoped<NotificationService>();

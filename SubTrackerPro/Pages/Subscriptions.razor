@@ -1,35 +1,41 @@
 @page "/subscriptions"
 @attribute [Authorize]
+@using SubTrackerPro.Resources
+@using SubTrackerPro.Helpers
 @inject SubscriptionService Subs
 @inject NavigationManager Nav
 @inject CurrencyState Currency
+@inject IStringLocalizer<SharedResources> Loc
 
-<PageTitle>Předplatná – SubTracker Pro</PageTitle>
+<PageTitle>@Loc["SubscriptionsTitle"] – SubTracker Pro</PageTitle>
 
 <div class="page">
     <div class="page__header">
         <div>
-            <h1>Předplatná</h1>
-            <p class="page__sub">@subscriptions.Count(s => s.IsActive) aktivních · @subscriptions.Count celkem</p>
+            <h1>@Loc["SubscriptionsTitle"]</h1>
+            <p class="page__sub">@string.Format(Loc["SubscriptionsCountSummary"], subscriptions.Count(s => s.IsActive), subscriptions.Count)</p>
         </div>
-        <a href="/add" class="btn-cta btn-cta--sm">+ Přidat</a>
+        <a href="/add" class="btn-cta btn-cta--sm">+ @Loc["Add"]</a>
     </div>
 
     <div class="filter-bar">
         <div class="search-wrap">
             <svg class="search-ico" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
             </svg>
-            <input type="text" placeholder="Hledat předplatné..." @bind="q" @bind:event="oninput" />
+            <input type="text" placeholder="@Loc["SearchSubscriptions"]" @bind="q" @bind:event="oninput" />
         </div>
         <select @bind="filterCat" class="filter-select">
-            <option value="">Všechny kategorie</option>
-            @foreach (var c in AllCats) { <option value="@c">@c</option> }
+            <option value="">@Loc["AllCategories"]</option>
+            @foreach (var c in CategoryHelper.AllCategories)
+            {
+                <option value="@c">@CategoryHelper.Label(c, Loc)</option>
+            }
         </select>
         <select @bind="filterActive" class="filter-select">
-            <option value="">Vše</option>
-            <option value="active">Aktivní</option>
-            <option value="inactive">Neaktivní</option>
+            <option value="">@Loc["All"]</option>
+            <option value="active">@Loc["Active"]</option>
+            <option value="inactive">@Loc["Inactive"]</option>
         </select>
     </div>
 
@@ -42,35 +48,35 @@
                     <div class="scard__stripe"></div>
                     @if (!s.IsActive)
                     {
-                        <div class="scard__inactive">Neaktivní</div>
+                        <div class="scard__inactive">@Loc["Inactive"]</div>
                     }
                     <div class="scard__top">
                         <div class="scard__name">@s.Name</div>
-                        <div class="scard__cat">@s.Category</div>
+                        <div class="scard__cat">@CategoryHelper.Label(s.Category, Loc)</div>
                     </div>
                     @if (!string.IsNullOrEmpty(s.Description))
                     {
                         <div class="scard__desc">@s.Description</div>
                     }
                     <div class="scard__price">
-                        <span class="scard__amount"><CurrencyAmount Amount="s.Amount" FromCurrency="s.Currency" /></span>
+                        <span class="scard__amount"><CurrencyAmount Amount="s.Amount" FromCurrency="@s.Currency" /></span>
                         <span class="scard__period">/ @s.BillingCycleLabel</span>
                     </div>
                     <div class="scard__footer">
                         <div class="scard__next">
-                            <span>Příští:</span>
+                            <span>@Loc["Next"]:</span>
                             <strong>@s.NextBillingDate.ToString("d. M. yyyy")</strong>
                             <span class="chip @DayChip(s.DaysUntilNextBilling)">@DayLabel(s.DaysUntilNextBilling)</span>
                         </div>
                         <div class="scard__actions">
-                            <button class="icon-btn" @onclick='() => Nav.NavigateTo($"/edit/{s.Id}")' title="Upravit">
+                            <button class="icon-btn" @onclick='() => Nav.NavigateTo($"/edit/{s.Id}")' title="@Loc["Edit"]">
                                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-                                    <path d="M11.5 2.5l2 2L5 13H3v-2L11.5 2.5z"/>
+                                    <path d="M11.5 2.5l2 2L5 13H3v-2L11.5 2.5z" />
                                 </svg>
                             </button>
-                            <button class="icon-btn icon-btn--danger" @onclick="() => confirmDelete = s" title="Smazat">
+                            <button class="icon-btn icon-btn--danger" @onclick="() => confirmDelete = s" title="@Loc["Delete"]">
                                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-                                    <path d="M2 4h12M5 4V2h6v2M6 7v5M10 7v5M3 4l1 9h8l1-9"/>
+                                    <path d="M2 4h12M5 4V2h6v2M6 7v5M10 7v5M3 4l1 9h8l1-9" />
                                 </svg>
                             </button>
                         </div>
@@ -82,17 +88,26 @@
     else if (subscriptions.Any())
     {
         <div class="empty-state">
-            <div class="empty-icon">🔍</div>
-            <p>Žádné výsledky pro „@q"</p>
+            <div class="empty-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                </svg>
+            </div>
+            <p>@string.Format(Loc["NoResultsFor"], q)</p>
         </div>
     }
     else
     {
         <div class="empty-state">
-            <div class="empty-icon">📭</div>
-            <h3>Zatím žádná předplatná</h3>
-            <p>Přidejte první předplatné a začněte sledovat výdaje</p>
-            <a href="/add" class="btn-cta btn-cta--sm">+ Přidat první předplatné</a>
+            <div class="empty-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2Z" />
+                </svg>
+            </div>
+            <h3>@Loc["NoSubscriptionsYet"]</h3>
+            <p>@Loc["NoSubscriptionsHint"]</p>
+            <a href="/add" class="btn-cta btn-cta--sm">+ @Loc["AddFirstSubscription"]</a>
         </div>
     }
 </div>
@@ -101,16 +116,26 @@
 {
     <div class="modal-back" @onclick="() => confirmDelete = null">
         <div class="modal" @onclick:stopPropagation>
-            <div class="modal__icon modal__icon--danger">🗑️</div>
-            <h3>Smazat předplatné?</h3>
-            <p>Opravdu smazat <strong>@confirmDelete.Name</strong>? Tuto akci nelze vzít zpět.</p>
+            <div class="modal__icon modal__icon--danger">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    <line x1="10" y1="11" x2="10" y2="17" />
+                    <line x1="14" y1="11" x2="14" y2="17" />
+                </svg>
+            </div>
+            <h3>@Loc["DeleteSubscriptionTitle"]</h3>
+            <p>@string.Format(Loc["DeleteSubscriptionConfirm"], confirmDelete.Name)</p>
             @if (!string.IsNullOrEmpty(deleteError))
             {
-                <div class="auth-error" style="margin-bottom: 1rem;">⚠️ @deleteError</div>
+                <div class="auth-error" style="margin-bottom: 1rem;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                    @deleteError
+                </div>
             }
             <div class="modal__actions">
-                <button class="btn-secondary" @onclick="() => confirmDelete = null">Zrušit</button>
-                <button class="btn-danger" @onclick="DoDelete">Ano, smazat</button>
+                <button class="btn-secondary" @onclick="() => confirmDelete = null">@Loc["Cancel"]</button>
+                <button class="btn-danger" @onclick="DoDelete">@Loc["YesDelete"]</button>
             </div>
         </div>
     </div>
@@ -119,13 +144,10 @@
 @code {
     private List<Subscription> subscriptions = new();
     private Subscription? confirmDelete;
-    private string q            = "";
-    private string filterCat    = "";
+    private string q = "";
+    private string filterCat = "";
     private string filterActive = "";
     private string? deleteError;
-
-    private static readonly List<string> AllCats =
-        new() { "Streaming", "Software", "Cloud", "Gaming", "Hudba", "Zprávy", "Fitness", "Ostatní" };
 
     private IEnumerable<Subscription> filtered => subscriptions
         .Where(s => string.IsNullOrEmpty(q) ||
@@ -134,9 +156,9 @@
         .Where(s => string.IsNullOrEmpty(filterCat) || s.Category == filterCat)
         .Where(s => filterActive switch
         {
-            "active"   => s.IsActive,
+            "active" => s.IsActive,
             "inactive" => !s.IsActive,
-            _          => true
+            _ => true
         });
 
     protected override async Task OnInitializedAsync()
@@ -158,22 +180,22 @@
         }
         else
         {
-            deleteError = "Nepodařilo se smazat předplatné. Zkuste to prosím znovu.";
+            deleteError = Loc["DeleteSubscriptionError"];
         }
     }
 
     private string DayLabel(int d) => d switch
     {
-        < 0 => $"{Math.Abs(d)}d. zpět",
-        0   => "Dnes",
-        1   => "Zítra",
-        _   => $"Za {d}d."
+        < 0 => string.Format(Loc["DaysAgo"], Math.Abs(d)),
+        0 => Loc["Today"],
+        1 => Loc["Tomorrow"],
+        _ => string.Format(Loc["InDaysShort"], d)
     };
     private string DayChip(int d) => d switch
     {
         < 0 => "chip--danger",
-        0   => "chip--danger",
-        1   => "chip--warn",
-        _   => ""
+        0 => "chip--danger",
+        1 => "chip--warn",
+        _ => ""
     };
 }

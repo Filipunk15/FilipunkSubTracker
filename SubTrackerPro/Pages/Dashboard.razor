@@ -1,23 +1,26 @@
 @page "/dashboard"
 @attribute [Authorize]
+@using SubTrackerPro.Resources
+@using SubTrackerPro.Helpers
 @inject SubscriptionService Subs
 @inject NotificationService Notif
 @inject AuthService Auth
 @inject CurrencyState CurrencyState
+@inject IStringLocalizer<SharedResources> Loc
 
-<PageTitle>Přehled – SubTracker Pro</PageTitle>
+<PageTitle>@Loc["DashboardTitle"] – SubTracker Pro</PageTitle>
 
 <div class="page">
     <div class="page__header">
         <div>
-            <h1>Přehled</h1>
-            <p class="page__sub">@DateTime.Today.ToString("dddd, d. MMMM yyyy", new System.Globalization.CultureInfo("cs-CZ"))</p>
+            <h1>@Loc["DashboardTitle"]</h1>
+            <p class="page__sub">@DateTime.Today.ToString("dddd, d. MMMM yyyy", System.Globalization.CultureInfo.CurrentCulture)</p>
         </div>
         @if (notifPermission != "granted")
         {
             <button class="btn-notif" @onclick="RequestNotif">
-                <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a6 6 0 00-6 6v3l-1.293 1.293A1 1 0 003 14h14a1 1 0 00.707-1.707L16 11V8a6 6 0 00-6-6zm0 18a2 2 0 002-2H8a2 2 0 002 2z"/></svg>
-                Zapnout notifikace
+                <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a6 6 0 00-6 6v3l-1.293 1.293A1 1 0 003 14h14a1 1 0 00.707-1.707L16 11V8a6 6 0 00-6-6zm0 18a2 2 0 002-2H8a2 2 0 002 2z" /></svg>
+                @Loc["EnableNotifications"]
             </button>
         }
     </div>
@@ -25,24 +28,24 @@
     <!-- KPI cards -->
     <div class="kpi-grid">
         <div class="kpi-card kpi-card--accent">
-            <div class="kpi-label">Měsíčně celkem</div>
+            <div class="kpi-label">@Loc["KpiMonthlyTotal"]</div>
             <div class="kpi-value">@totalMonthly.ToString("N0") <span>@mainCurrency</span></div>
-            <div class="kpi-sub">@(totalYearly.ToString("N0")) @mainCurrency ročně</div>
+            <div class="kpi-sub">@(totalYearly.ToString("N0")) @mainCurrency @Loc["PerYear"]</div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-label">Aktivní předplatná</div>
+            <div class="kpi-label">@Loc["KpiActiveSubs"]</div>
             <div class="kpi-value">@activeCount</div>
-            <div class="kpi-sub">sledovaných služeb</div>
+            <div class="kpi-sub">@Loc["KpiTrackedServices"]</div>
         </div>
         <div class="kpi-card @(weekCount > 0 ? "kpi-card--warn" : "")">
-            <div class="kpi-label">Platby tento týden</div>
+            <div class="kpi-label">@Loc["KpiPaymentsThisWeek"]</div>
             <div class="kpi-value">@weekCount</div>
-            <div class="kpi-sub">@weekTotal.ToString("N0") @mainCurrency celkem</div>
+            <div class="kpi-sub">@weekTotal.ToString("N0") @mainCurrency @Loc["Total"]</div>
         </div>
         <div class="kpi-card">
-            <div class="kpi-label">Platby tento měsíc</div>
+            <div class="kpi-label">@Loc["KpiPaymentsThisMonth"]</div>
             <div class="kpi-value">@monthCount</div>
-            <div class="kpi-sub">@monthTotal.ToString("N0") @mainCurrency celkem</div>
+            <div class="kpi-sub">@monthTotal.ToString("N0") @mainCurrency @Loc["Total"]</div>
         </div>
     </div>
 
@@ -54,7 +57,7 @@
             {
                 <section class="dash-section">
                     <div class="dash-section__hd dash-section__hd--danger">
-                        <span>⚠ Po splatnosti</span>
+                        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg> @Loc["Overdue"]</span>
                         <span class="section-count">@overdue.Count</span>
                     </div>
                     <div class="event-list">
@@ -64,11 +67,11 @@
                                 <div class="event-dot" style="background: @s.Color"></div>
                                 <div class="event-info">
                                     <span class="event-name">@s.Name</span>
-                                    <span class="event-cat">@s.Category</span>
+                                    <span class="event-cat">@CategoryHelper.Label(s.Category, Loc)</span>
                                 </div>
                                 <div class="event-right">
-                                    <span class="event-amount"><CurrencyAmount Amount="s.Amount" FromCurrency="s.Currency" /></span>
-                                    <span class="chip chip--danger">@Math.Abs(s.DaysUntilNextBilling) d. zpět</span>
+                                    <span class="event-amount"><CurrencyAmount Amount="s.Amount" FromCurrency="@s.Currency" /></span>
+                                    <span class="chip chip--danger">@string.Format(Loc["DaysAgo"], Math.Abs(s.DaysUntilNextBilling))</span>
                                 </div>
                             </div>
                         }
@@ -78,7 +81,7 @@
 
             <section class="dash-section">
                 <div class="dash-section__hd">
-                    <span>Příštích 7 dní</span>
+                    <span>@Loc["Next7Days"]</span>
                     <span class="section-count">@upcoming7.Count</span>
                 </div>
                 @if (upcoming7.Any())
@@ -90,10 +93,10 @@
                                 <div class="event-dot" style="background: @s.Color"></div>
                                 <div class="event-info">
                                     <span class="event-name">@s.Name</span>
-                                    <span class="event-cat">@s.Category · @s.NextBillingDate.ToString("d. M.")</span>
+                                    <span class="event-cat">@CategoryHelper.Label(s.Category, Loc) · @s.NextBillingDate.ToString("d. M.")</span>
                                 </div>
                                 <div class="event-right">
-                                    <span class="event-amount"><CurrencyAmount Amount="s.Amount" FromCurrency="s.Currency" /></span>
+                                    <span class="event-amount"><CurrencyAmount Amount="s.Amount" FromCurrency="@s.Currency" /></span>
                                     <span class="chip @DayChip(s.DaysUntilNextBilling)">@DayLabel(s.DaysUntilNextBilling)</span>
                                 </div>
                             </div>
@@ -103,14 +106,14 @@
                 else
                 {
                     <div class="empty-row">
-                        <span>🎉</span> Žádné platby v příštích 7 dnech
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;"><path d="M5.8 11.3 2 22l10.7-3.79" /><path d="M4 3h.01" /><path d="M22 8h.01" /><path d="M15 2h.01" /><path d="M22 20h.01" /><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" /><path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17" /><path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7" /><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z" /></svg> @Loc["NoUpcoming7"]
                     </div>
                 }
             </section>
 
             <section class="dash-section">
                 <div class="dash-section__hd">
-                    <span>Za 8–30 dní</span>
+                    <span>@Loc["Days8To30"]</span>
                     <span class="section-count">@upcoming30only.Count</span>
                 </div>
                 @if (upcoming30only.Any())
@@ -125,7 +128,7 @@
                                     <span class="event-cat">@s.BillingCycleLabel</span>
                                 </div>
                                 <div class="event-right">
-                                    <span class="event-amount"><CurrencyAmount Amount="s.Amount" FromCurrency="s.Currency" /></span>
+                                    <span class="event-amount"><CurrencyAmount Amount="s.Amount" FromCurrency="@s.Currency" /></span>
                                     <span class="chip">@s.NextBillingDate.ToString("d. M.")</span>
                                 </div>
                             </div>
@@ -134,7 +137,7 @@
                 }
                 else
                 {
-                    <div class="empty-row">Žádné další platby tento měsíc</div>
+                    <div class="empty-row">@Loc["NoMorePaymentsThisMonth"]</div>
                 }
             </section>
         </div>
@@ -144,7 +147,7 @@
             {
                 <section class="dash-section">
                     <div class="dash-section__hd">
-                        <span>Výdaje podle kategorie</span>
+                        <span>@Loc["ExpensesByCategory"]</span>
                     </div>
                     <div class="cat-chart">
                         @foreach (var kv in byCategory.OrderByDescending(x => x.Value))
@@ -152,7 +155,7 @@
                             var pct = totalMonthly > 0 ? (double)(kv.Value / totalMonthly) * 100 : 0;
                             <div class="cat-row">
                                 <div class="cat-row__top">
-                                    <span class="cat-name">@kv.Key</span>
+                                    <span class="cat-name">@CategoryHelper.Label(kv.Key, Loc)</span>
                                     <span class="cat-amount">@kv.Value.ToString("N0") @mainCurrency</span>
                                 </div>
                                 <div class="cat-track">
@@ -166,16 +169,16 @@
 
             <section class="dash-section">
                 <div class="dash-section__hd">
-                    <span>Rychlé akce</span>
+                    <span>@Loc["QuickActions"]</span>
                 </div>
                 <div class="quick-actions">
                     <a href="/add" class="qa-btn">
-                        <span class="qa-icon">➕</span>
-                        <span>Přidat předplatné</span>
+                        <span class="qa-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /><path d="M12 8v8" /></svg></span>
+                        <span>@Loc["AddSubscription"]</span>
                     </a>
                     <a href="/subscriptions" class="qa-btn">
-                        <span class="qa-icon">📋</span>
-                        <span>Všechna předplatná</span>
+                        <span class="qa-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg></span>
+                        <span>@Loc["AllSubscriptions"]</span>
                     </a>
                 </div>
             </section>
@@ -184,13 +187,13 @@
 </div>
 
 @code {
-    private List<Subscription> upcoming7     = new();
+    private List<Subscription> upcoming7 = new();
     private List<Subscription> upcoming30only = new();
-    private List<Subscription> overdue       = new();
+    private List<Subscription> overdue = new();
     private Dictionary<string, decimal> byCategory = new();
     private decimal totalMonthly, totalYearly, weekTotal, monthTotal;
     private int activeCount, weekCount, monthCount;
-    private string mainCurrency   = "CZK";
+    private string mainCurrency = "CZK";
     private string notifPermission = "default";
 
     protected override async Task OnInitializedAsync()
@@ -233,6 +236,6 @@
             await Notif.NotifyUpcomingAsync(upcoming7);
     }
 
-    private string DayLabel(int d) => d switch { 0 => "Dnes", 1 => "Zítra", _ => $"Za {d} dní" };
-    private string DayChip(int d)  => d switch { 0 => "chip--danger", 1 => "chip--warn", _ => "" };
+    private string DayLabel(int d) => d switch { 0 => Loc["Today"], 1 => Loc["Tomorrow"], _ => string.Format(Loc["InDays"], d) };
+    private string DayChip(int d) => d switch { 0 => "chip--danger", 1 => "chip--warn", _ => "" };
 }

@@ -28,5 +28,42 @@
                 : ("Potvrďte změnu e-mailu – SubTrackerPro",
                    $"Dobrý den {displayName},<br><br>Požádali jste o změnu e-mailu na tuto adresu. Pro potvrzení klikněte na odkaz níže:<br>" +
                    $"<a href=\"{link}\">{link}</a><br><br>Pokud jste o změnu nežádali, tento e-mail ignorujte.");
+
+        public static (string Subject, string Body) Welcome(string lang, string displayName) =>
+        lang == "en"
+        ? ("Welcome to SubTrackerPro!",
+           $"Hello {displayName},<br><br>Thanks for signing up! You can now start tracking your subscriptions and never miss a payment again.<br><br>Happy tracking!")
+        : ("Vítejte v SubTrackerPro!",
+           $"Dobrý den {displayName},<br><br>Děkujeme za registraci! Teď můžete začít sledovat svá předplatná a už vám nikdy neunikne žádná platba.<br><br>Přejeme příjemné používání!");
+
+        public static (string Subject, string Body) PasswordChanged(string lang, string displayName) =>
+        lang == "en"
+        ? ("Your password was changed",
+           $"Hello {displayName},<br><br>Your account password was just changed. If this wasn't you, please contact us immediately and reset your password.")
+        : ("Vaše heslo bylo změněno",
+           $"Dobrý den {displayName},<br><br>Heslo k vašemu účtu bylo právě změněno. Pokud jste to nebyli vy, neprodleně nás kontaktujte a resetujte si heslo.");
+
+        public static (string Subject, string Body) EmailChanged(string lang, string displayName, string newEmail) =>
+            lang == "en"
+                ? ("Your e-mail address was changed",
+                   $"Hello {displayName},<br><br>Your account e-mail was changed to {newEmail}. If this wasn't you, please contact us immediately.")
+                : ("Váš e-mail byl změněn",
+                   $"Dobrý den {displayName},<br><br>E-mail vašeho účtu byl změněn na {newEmail}. Pokud jste to nebyli vy, neprodleně nás kontaktujte.");
+
+        public static (string Subject, string Body) UpcomingPayment(string lang, string displayName, string subName, decimal amount, string currency, int daysUntil) =>
+    lang == "en"
+        ? ($"Upcoming payment: {subName}",
+           $"Hello {displayName},<br><br>Your subscription <strong>{subName}</strong> ({amount:N0} {currency}) will renew in {daysUntil} day(s).<br><br>Manage your subscriptions in SubTrackerPro.")
+        : ($"Blížící se platba: {subName}",
+           $"Dobrý den {displayName},<br><br>Vaše předplatné <strong>{subName}</strong> ({amount:N0} {currency}) se obnoví za {daysUntil} den(dní).<br><br>Spravujte svá předplatná v SubTrackerPro.");
+
+        public static (string Subject, string Body) ShareInvite(string lang, string ownerName, string subName, string link) =>
+    lang == "en"
+        ? ($"{ownerName} invited you to share {subName}",
+           $"Hello,<br><br>{ownerName} invited you to share the subscription <strong>{subName}</strong> on SubTrackerPro.<br><br>" +
+           $"<a href=\"{link}\">View invitation</a>")
+        : ($"{ownerName} vás pozval ke sdílení {subName}",
+           $"Dobrý den,<br><br>{ownerName} vás pozval ke sdílení předplatného <strong>{subName}</strong> v SubTrackerPro.<br><br>" +
+           $"<a href=\"{link}\">Zobrazit pozvánku</a>");
     }
 }

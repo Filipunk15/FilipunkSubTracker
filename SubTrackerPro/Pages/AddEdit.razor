@@ -1,22 +1,25 @@
 @page "/add"
 @page "/edit/{Id:guid}"
 @attribute [Authorize]
+@using SubTrackerPro.Resources
+@using SubTrackerPro.Helpers
 @inject SubscriptionService Subs
 @inject NavigationManager Nav
+@inject IStringLocalizer<SharedResources> Loc
 
-<PageTitle>@(isNew ? "Přidat předplatné" : "Upravit předplatné") – SubTracker Pro</PageTitle>
+<PageTitle>@(isNew ? Loc["AddSubscription"] : Loc["EditSubscription"]) – SubTracker Pro</PageTitle>
 
 <div class="page page--narrow">
     <div class="page__header">
         <div>
-            <h1>@(isNew ? "Nové předplatné" : "Upravit předplatné")</h1>
-            <p class="page__sub">@(isNew ? "Přidejte novou opakující se platbu" : model.Name)</p>
+            <h1>@(isNew ? Loc["NewSubscription"] : Loc["EditSubscription"])</h1>
+            <p class="page__sub">@(isNew ? Loc["NewSubscriptionHint"] : model.Name)</p>
         </div>
         <a href="/subscriptions" class="btn-secondary">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M10 12L6 8l4-4"/>
+                <path d="M10 12L6 8l4-4" />
             </svg>
-            Zpět
+            @Loc["Back"]
         </a>
     </div>
 
@@ -24,9 +27,9 @@
         <!-- Live preview -->
         <div class="form-preview" style="--c: @model.Color">
             <div class="fp-stripe"></div>
-            <div class="fp-name">@(string.IsNullOrEmpty(model.Name) ? "Název předplatného" : model.Name)</div>
+            <div class="fp-name">@(string.IsNullOrEmpty(model.Name) ? Loc["SubscriptionNamePlaceholder"] : model.Name)</div>
             <div class="fp-amount">@model.Amount.ToString("N0") @model.Currency <small>/ @model.BillingCycleLabel</small></div>
-            <div class="fp-date">Příští platba: @model.NextBillingDate.ToString("d. MMMM yyyy", new System.Globalization.CultureInfo("cs-CZ"))</div>
+            <div class="fp-date">@Loc["NextPayment"]: @model.NextBillingDate.ToString("d. MMMM yyyy", System.Globalization.CultureInfo.CurrentCulture)</div>
         </div>
 
         <EditForm Model="model" OnValidSubmit="Save">
@@ -34,55 +37,53 @@
 
             <div class="form-grid">
                 <div class="field field--full">
-                    <label>Název *</label>
+                    <label>@Loc["Name"] *</label>
                     <InputText @bind-Value="model.Name" placeholder="Netflix, Spotify, Adobe..." />
                     <ValidationMessage For="() => model.Name" />
                 </div>
 
                 <div class="field field--full">
-                    <label>Popis <span class="field__hint">volitelný</span></label>
-                    <InputText @bind-Value="model.Description" placeholder="Poznámka k předplatnému" />
+                    <label>@Loc["Description"] <span class="field__hint">@Loc["Optional"]</span></label>
+                    <InputText @bind-Value="model.Description" placeholder="@Loc["DescriptionPlaceholder"]" />
                 </div>
 
                 <div class="field">
-                    <label>Částka *</label>
+                    <label>@Loc["Amount"] *</label>
                     <InputNumber @bind-Value="model.Amount" placeholder="0" />
                     <ValidationMessage For="() => model.Amount" />
                 </div>
 
                 <div class="field">
-                    <label>Měna</label>
-                    <InputSelect @bind-Value="model.Currency">
-                        <option value="CZK">🇨🇿 CZK – Koruna</option>
-                        <option value="EUR">🇪🇺 EUR – Euro</option>
-                        <option value="USD">🇺🇸 USD – Dolar</option>
-                        <option value="GBP">🇬🇧 GBP – Libra</option>
-                    </InputSelect>
+                    <label>@Loc["Currency"]</label>
+                    <CurrencySelector Value="@model.Currency" ValueChanged="@((string v) => model.Currency = v)" />
                 </div>
 
                 <div class="field">
-                    <label>Interval</label>
+                    <label>@Loc["BillingInterval"]</label>
                     <InputSelect @bind-Value="model.BillingCycle">
-                        <option value="Monthly">Měsíčně</option>
-                        <option value="Yearly">Ročně</option>
-                        <option value="Weekly">Týdně</option>
+                        <option value="Monthly">@Loc["Monthly"]</option>
+                        <option value="Yearly">@Loc["Yearly"]</option>
+                        <option value="Weekly">@Loc["Weekly"]</option>
                     </InputSelect>
                 </div>
 
                 <div class="field">
-                    <label>Kategorie</label>
+                    <label>@Loc["Category"]</label>
                     <InputSelect @bind-Value="model.Category">
-                        @foreach (var c in AllCats) { <option value="@c">@c</option> }
+                        @foreach (var c in CategoryHelper.AllCategories)
+                        {
+                            <option value="@c">@CategoryHelper.Label(c, Loc)</option>
+                        }
                     </InputSelect>
                 </div>
 
                 <div class="field field--full">
-                    <label>Příští datum platby</label>
+                    <label>@Loc["NextBillingDate"]</label>
                     <InputDate @bind-Value="model.NextBillingDate" />
                 </div>
 
                 <div class="field field--full">
-                    <label>Barva karty</label>
+                    <label>@Loc["CardColor"]</label>
                     <div class="color-palette">
                         @foreach (var col in Palette)
                         {
@@ -98,18 +99,21 @@
                     <label class="toggle-label">
                         <InputCheckbox @bind-Value="model.IsActive" />
                         <span class="toggle-track"><span class="toggle-thumb"></span></span>
-                        <span>Aktivní předplatné</span>
+                        <span>@Loc["ActiveSubscription"]</span>
                     </label>
                 </div>
             </div>
 
             @if (!string.IsNullOrEmpty(errorMessage))
             {
-                <div class="auth-error" style="margin: 0 1.75rem;">⚠️ @errorMessage</div>
+                <div class="auth-error" style="margin: 0 1.75rem;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                    @errorMessage
+                </div>
             }
 
             <div class="form-footer">
-                <a href="/subscriptions" class="btn-secondary">Zrušit</a>
+                <a href="/subscriptions" class="btn-secondary">@Loc["Cancel"]</a>
                 <button type="submit" class="btn-cta btn-cta--sm" disabled="@isSaving">
                     @if (isSaving)
                     {
@@ -117,16 +121,60 @@
                     }
                     else
                     {
-                        <span>💾 @(isNew ? "Přidat předplatné" : "Uložit změny")</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:.25rem;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" /><path d="M17 21v-8H7v8" /><path d="M7 3v5h8" /></svg>
+                        <span>@(isNew ? Loc["AddSubscription"] : Loc["SaveChanges"])</span>
                     }
                 </button>
             </div>
         </EditForm>
+
+        @if (!isNew)
+        {
+            <div class="form-card" style="margin-top:1.25rem;">
+                <div class="form-grid" style="grid-template-columns: 1fr;">
+                    <h3 style="margin-bottom:.5rem;">@Loc["ShareSubscription"]</h3>
+                    <div class="field">
+                        <label>@Loc["PersonEmail"]</label>
+                        <input type="email" @bind="inviteEmail" placeholder="email@email.com" />
+                    </div>
+                    <div class="field">
+                        <label>@Loc["CustomSharePercent"] <span class="field__hint">@Loc["CustomShareHint"]</span></label>
+                        <input type="number" @bind="invitePercentage" min="0" max="100" step="0.01" />
+                    </div>
+                    @if (!string.IsNullOrEmpty(inviteError))
+                    {
+                        <div class="auth-error">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                            @inviteError
+                        </div>
+                    }
+                    @if (inviteSuccess)
+                    {
+                        <div class="auth-error" style="background:rgba(16,185,129,.08); border-color:rgba(16,185,129,.2); color:var(--ok);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="M22 4 12 14.01l-3-3" /></svg>
+                            @Loc["InviteSent"]
+                        </div>
+                    }
+                    <button type="button" class="btn-secondary" style="width:fit-content;" @onclick="SendInvite">
+                        @Loc["SendInvite"]
+                    </button>
+                </div>
+            </div>
+        }
+
     </div>
 </div>
 
 @code {
     [Parameter] public Guid Id { get; set; }
+    [Inject] private SharingService Sharing { get; set; } = null!;
+    [Inject] private CurrencyState CurrencyState { get; set; } = null!;
+
+    private string inviteEmail = "";
+    private decimal? invitePercentage;
+    private string? inviteError;
+    private bool inviteSuccess;
+
 
     private string? errorMessage;
     private bool isSaving;
@@ -143,9 +191,6 @@
 
     private bool isNew => Id == Guid.Empty;
 
-    private static readonly List<string> AllCats =
-        new() { "Streaming", "Software", "Cloud", "Gaming", "Hudba", "Zprávy", "Fitness", "Ostatní" };
-
     private static readonly List<string> Palette = new()
     {
         "#6366f1", "#8b5cf6", "#a855f7", "#ec4899",
@@ -160,6 +205,11 @@
             var existing = await Subs.GetByIdAsync(Id);
             if (existing != null) model = existing;
             else Nav.NavigateTo("/subscriptions");
+        }
+        else
+        {
+            await CurrencyState.EnsureLoadedAsync(Enumerable.Empty<string>());
+            model.Currency = CurrencyState.PreferredCurrency;
         }
     }
 
@@ -180,7 +230,31 @@
         }
         else
         {
-            errorMessage = "Nepodařilo se uložit předplatné. Zkuste to prosím znovu.";
+            errorMessage = Loc["SaveSubscriptionError"];
+        }
+    }
+
+    private async Task SendInvite()
+    {
+        inviteError = null;
+        inviteSuccess = false;
+
+        if (string.IsNullOrWhiteSpace(inviteEmail))
+        {
+            inviteError = Loc["EnterEmail"];
+            return;
+        }
+
+        var (ok, error) = await Sharing.InviteAsync(model.Id, inviteEmail, invitePercentage);
+        if (ok)
+        {
+            inviteSuccess = true;
+            inviteEmail = "";
+            invitePercentage = null;
+        }
+        else
+        {
+            inviteError = error;
         }
     }
 }

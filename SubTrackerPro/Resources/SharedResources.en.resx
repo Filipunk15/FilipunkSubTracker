@@ -115,19 +115,383 @@
   <data name="Password" xml:space="preserve">
     <value>Password</value>
   </data>
-	<data name="LoginButton" xml:space="preserve">
+  <data name="LoginButton" xml:space="preserve">
     <value>Sign in</value>
 </data>
-	<data name="HidePassword" xml:space="preserve">
+  <data name="HidePassword" xml:space="preserve">
     <value>Hide</value>
 </data>
-	<data name="ShowPassword" xml:space="preserve">
+  <data name="ShowPassword" xml:space="preserve">
     <value>Show</value>
 </data>
-	<data name="NoAccountYet" xml:space="preserve">
+  <data name="NoAccountYet" xml:space="preserve">
     <value>Don't have an account?</value>
 </data>
-	<data name="RegisterFree" xml:space="preserve">
+  <data name="RegisterFree" xml:space="preserve">
     <value>Sign up for free</value>
 </data>
+  <data name="LandingTagline" xml:space="preserve">
+    <value>Subscriptions under control</value>
+  </data>
+  <data name="LandingLogin" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="LandingStartFree" xml:space="preserve">
+    <value>Get started free</value>
+  </data>
+  <data name="LandingBadge" xml:space="preserve">
+    <value>New version 2.0 — PWA, notifications, multi-user</value>
+  </data>
+  <data name="LandingHeroTitle1" xml:space="preserve">
+    <value>Subscriptions</value>
+  </data>
+  <data name="LandingHeroTitle2" xml:space="preserve">
+    <value>fully under control</value>
+  </data>
+  <data name="LandingHeroSub" xml:space="preserve">
+    <value>Track Netflix, Spotify, Adobe and dozens of other subscriptions in one place. Never get caught off guard by a payment again. Stay on top of your monthly spending.</value>
+  </data>
+  <data name="LandingHaveAccount" xml:space="preserve">
+    <value>I have an account</value>
+  </data>
+  <data name="LandingStatPrivacy" xml:space="preserve">
+    <value>privacy</value>
+  </data>
+  <data name="LandingStatInstallable" xml:space="preserve">
+    <value>installable</value>
+  </data>
+  <data name="LandingStatSubs" xml:space="preserve">
+    <value>subscriptions</value>
+  </data>
+  <data name="LandingPreviewMonthly" xml:space="preserve">
+    <value>monthly</value>
+  </data>
+  <data name="LandingPreviewThisWeek" xml:space="preserve">
+    <value>this week</value>
+  </data>
+  <data name="LandingPreviewActive" xml:space="preserve">
+    <value>active</value>
+  </data>
+  <data name="Tomorrow" xml:space="preserve">
+    <value>Tomorrow</value>
+  </data>
+  <data name="InDays" xml:space="preserve">
+    <value>In {0} days</value>
+  </data>
+  <data name="LandingFeaturesTitle" xml:space="preserve">
+    <value>Everything you need</value>
+  </data>
+  <data name="FeatureNotifTitle" xml:space="preserve">
+    <value>Smart notifications</value>
+  </data>
+  <data name="FeatureNotifDesc" xml:space="preserve">
+    <value>Get push notifications 1–3 days before each payment, even with the browser closed.</value>
+  </data>
+  <data name="FeatureOverviewTitle" xml:space="preserve">
+    <value>Spending overview</value>
+  </data>
+  <data name="FeatureOverviewDesc" xml:space="preserve">
+    <value>See total monthly costs, a category breakdown, and trends.</value>
+  </data>
+  <data name="FeaturePrivacyTitle" xml:space="preserve">
+    <value>Your data, your rules</value>
+  </data>
+  <data name="FeaturePrivacyDesc" xml:space="preserve">
+    <value>Everything is stored locally in your browser. No server, no data sharing.</value>
+  </data>
+  <data name="FeaturePwaTitle" xml:space="preserve">
+    <value>Installable PWA</value>
+  </data>
+  <data name="FeaturePwaDesc" xml:space="preserve">
+    <value>Add it to your phone or desktop home screen. Works offline like a native app.</value>
+  </data>
+  <data name="FeatureCurrencyTitle" xml:space="preserve">
+    <value>Multiple currencies</value>
+  </data>
+  <data name="FeatureCurrencyDesc" xml:space="preserve">
+    <value>CZK, EUR, USD, GBP. Great for foreign subscriptions.</value>
+  </data>
+  <data name="FeatureDesignTitle" xml:space="preserve">
+    <value>Clean design</value>
+  </data>
+  <data name="FeatureDesignDesc" xml:space="preserve">
+    <value>A clear interface built for everyday use, without the clutter.</value>
+  </data>
+  <data name="LandingCtaTitle" xml:space="preserve">
+    <value>Get started today, for free</value>
+  </data>
+  <data name="LandingCtaSub" xml:space="preserve">
+    <value>No credit card. No hidden fees. Free forever.</value>
+  </data>
+  <data name="LandingCreateAccount" xml:space="preserve">
+    <value>Create account</value>
+  </data>
+  <data name="TermsOfUse" xml:space="preserve">
+    <value>Terms of Use</value>
+  </data>
+  <data name="LandingMadeIn" xml:space="preserve">
+    <value>Made with ♥ in Czechia</value>
+  </data>
+	<data name="RegisterTitle" xml:space="preserve"><value>Register</value></data>
+	<data name="RegisterFeatureUnlimited" xml:space="preserve"><value>Unlimited subscriptions</value></data>
+	<data name="RegisterFeatureNotif" xml:space="preserve"><value>Push notifications for every payment</value></data>
+	<data name="RegisterFeatureOffline" xml:space="preserve"><value>Offline access as a PWA</value></data>
+	<data name="RegisterFeatureData" xml:space="preserve"><value>Data stays in your browser only</value></data>
+	<data name="RegisterFeatureFree" xml:space="preserve"><value>Free forever</value></data>
+	<data name="RegisterHeader" xml:space="preserve"><value>Create an account</value></data>
+	<data name="RegisterDescription" xml:space="preserve"><value>Start tracking your subscriptions for free</value></data>
+	<data name="Username" xml:space="preserve"><value>Username</value></data>
+	<data name="UsernamePlaceholder" xml:space="preserve"><value>John Doe</value></data>
+	<data name="PasswordMinHint" xml:space="preserve"><value>min. 6 characters</value></data>
+	<data name="AcceptTermsPrefix" xml:space="preserve"><value>I agree to the</value></data>
+	<data name="RegisterButton" xml:space="preserve"><value>Create account</value></data>
+	<data name="AlreadyHaveAccount" xml:space="preserve"><value>Already have an account?</value></data>
+	<data name="MustAcceptTerms" xml:space="preserve"><value>You must agree to the terms of use to register.</value></data>
+	<data name="PasswordWeak" xml:space="preserve"><value>Weak</value></data>
+	<data name="PasswordOk" xml:space="preserve"><value>Good</value></data>
+	<data name="PasswordStrong" xml:space="preserve"><value>Strong</value></data>
+	<data name="DashboardTitle" xml:space="preserve"><value>Overview</value></data>
+	<data name="EnableNotifications" xml:space="preserve"><value>Enable notifications</value></data>
+	<data name="KpiMonthlyTotal" xml:space="preserve"><value>Monthly total</value></data>
+	<data name="PerYear" xml:space="preserve"><value>per year</value></data>
+	<data name="KpiActiveSubs" xml:space="preserve"><value>Active subscriptions</value></data>
+	<data name="KpiTrackedServices" xml:space="preserve"><value>tracked services</value></data>
+	<data name="KpiPaymentsThisWeek" xml:space="preserve"><value>Payments this week</value></data>
+	<data name="Total" xml:space="preserve"><value>total</value></data>
+	<data name="KpiPaymentsThisMonth" xml:space="preserve"><value>Payments this month</value></data>
+	<data name="Overdue" xml:space="preserve"><value>Overdue</value></data>
+	<data name="DaysAgo" xml:space="preserve"><value>{0}d ago</value></data>
+	<data name="Next7Days" xml:space="preserve"><value>Next 7 days</value></data>
+	<data name="NoUpcoming7" xml:space="preserve"><value>No payments in the next 7 days</value></data>
+	<data name="Days8To30" xml:space="preserve"><value>In 8–30 days</value></data>
+	<data name="NoMorePaymentsThisMonth" xml:space="preserve"><value>No more payments this month</value></data>
+	<data name="ExpensesByCategory" xml:space="preserve"><value>Spending by category</value></data>
+	<data name="QuickActions" xml:space="preserve"><value>Quick actions</value></data>
+	<data name="AddSubscription" xml:space="preserve"><value>Add subscription</value></data>
+	<data name="AllSubscriptions" xml:space="preserve"><value>All subscriptions</value></data>
+	<data name="Today" xml:space="preserve"><value>Today</value></data>
+	<data name="SubscriptionsTitle" xml:space="preserve"><value>Subscriptions</value></data>
+	<data name="SubscriptionsCountSummary" xml:space="preserve"><value>{0} active · {1} total</value></data>
+	<data name="Add" xml:space="preserve"><value>Add</value></data>
+	<data name="SearchSubscriptions" xml:space="preserve"><value>Search subscriptions...</value></data>
+	<data name="AllCategories" xml:space="preserve"><value>All categories</value></data>
+	<data name="All" xml:space="preserve"><value>All</value></data>
+	<data name="Active" xml:space="preserve"><value>Active</value></data>
+	<data name="Inactive" xml:space="preserve"><value>Inactive</value></data>
+	<data name="Next" xml:space="preserve"><value>Next</value></data>
+	<data name="Edit" xml:space="preserve"><value>Edit</value></data>
+	<data name="Delete" xml:space="preserve"><value>Delete</value></data>
+	<data name="NoResultsFor" xml:space="preserve"><value>No results for "{0}"</value></data>
+	<data name="NoSubscriptionsYet" xml:space="preserve"><value>No subscriptions yet</value></data>
+	<data name="NoSubscriptionsHint" xml:space="preserve"><value>Add your first subscription to start tracking spending</value></data>
+	<data name="AddFirstSubscription" xml:space="preserve"><value>Add first subscription</value></data>
+	<data name="DeleteSubscriptionTitle" xml:space="preserve"><value>Delete subscription?</value></data>
+	<data name="DeleteSubscriptionConfirm" xml:space="preserve"><value>Are you sure you want to delete {0}? This action cannot be undone.</value></data>
+	<data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+	<data name="YesDelete" xml:space="preserve"><value>Yes, delete</value></data>
+	<data name="DeleteSubscriptionError" xml:space="preserve"><value>Failed to delete the subscription. Please try again.</value></data>
+	<data name="InDaysShort" xml:space="preserve"><value>In {0}d</value></data>
+	<data name="EditSubscription" xml:space="preserve"><value>Edit subscription</value></data>
+	<data name="NewSubscription" xml:space="preserve"><value>New subscription</value></data>
+	<data name="NewSubscriptionHint" xml:space="preserve"><value>Add a new recurring payment</value></data>
+	<data name="Back" xml:space="preserve"><value>Back</value></data>
+	<data name="SubscriptionNamePlaceholder" xml:space="preserve"><value>Subscription name</value></data>
+	<data name="NextPayment" xml:space="preserve"><value>Next payment</value></data>
+	<data name="Name" xml:space="preserve"><value>Name</value></data>
+	<data name="Description" xml:space="preserve"><value>Description</value></data>
+	<data name="Optional" xml:space="preserve"><value>optional</value></data>
+	<data name="DescriptionPlaceholder" xml:space="preserve"><value>Note about the subscription</value></data>
+	<data name="Amount" xml:space="preserve"><value>Amount</value></data>
+	<data name="Currency" xml:space="preserve"><value>Currency</value></data>
+	<data name="CurrencyCzk" xml:space="preserve"><value>Czech Koruna</value></data>
+	<data name="CurrencyEur" xml:space="preserve"><value>Euro</value></data>
+	<data name="CurrencyUsd" xml:space="preserve"><value>Dollar</value></data>
+	<data name="CurrencyGbp" xml:space="preserve"><value>Pound</value></data>
+	<data name="BillingInterval" xml:space="preserve"><value>Billing interval</value></data>
+	<data name="Monthly" xml:space="preserve"><value>Monthly</value></data>
+	<data name="Yearly" xml:space="preserve"><value>Yearly</value></data>
+	<data name="Weekly" xml:space="preserve"><value>Weekly</value></data>
+	<data name="Category" xml:space="preserve"><value>Category</value></data>
+	<data name="NextBillingDate" xml:space="preserve"><value>Next billing date</value></data>
+	<data name="CardColor" xml:space="preserve"><value>Card color</value></data>
+	<data name="ActiveSubscription" xml:space="preserve"><value>Active subscription</value></data>
+	<data name="SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+	<data name="SaveSubscriptionError" xml:space="preserve"><value>Failed to save the subscription. Please try again.</value></data>
+	<data name="ShareSubscription" xml:space="preserve"><value>Share subscription</value></data>
+	<data name="PersonEmail" xml:space="preserve"><value>Person's email</value></data>
+	<data name="CustomSharePercent" xml:space="preserve"><value>Custom share %</value></data>
+	<data name="CustomShareHint" xml:space="preserve"><value>(optional, otherwise split equally)</value></data>
+	<data name="InviteSent" xml:space="preserve"><value>Invitation sent.</value></data>
+	<data name="SendInvite" xml:space="preserve"><value>Send invitation</value></data>
+	<data name="EnterEmail" xml:space="preserve"><value>Enter an e-mail address.</value></data>
+	<data name="AccountSettings" xml:space="preserve"><value>Account settings</value></data>
+	<data name="AccountSettingsHint" xml:space="preserve"><value>Manage your profile information and preferences.</value></data>
+	<data name="Loading" xml:space="preserve"><value>Loading...</value></data>
+	<data name="DisplayName" xml:space="preserve"><value>Display name</value></data>
+	<data name="PreferredCurrency" xml:space="preserve"><value>Preferred currency</value></data>
+	<data name="PreferredCurrencyHint" xml:space="preserve"><value>(default for new subscriptions)</value></data>
+	<data name="NotifyBeforePayment" xml:space="preserve"><value>Notify before payment</value></data>
+	<data name="DaysBeforeOption" xml:space="preserve"><value>{0} day(s) before</value></data>
+	<data name="SendEmailNotifications" xml:space="preserve"><value>Send e-mail notifications for upcoming payments</value></data>
+	<data name="BankAccountIban" xml:space="preserve"><value>Bank account (IBAN)</value></data>
+	<data name="BankAccountIbanHint" xml:space="preserve"><value>for receiving payments from people you share with</value></data>
+	<data name="ChangeEmail" xml:space="preserve"><value>Change e-mail</value></data>
+	<data name="CurrentEmail" xml:space="preserve"><value>Current e-mail</value></data>
+	<data name="NewEmail" xml:space="preserve"><value>New e-mail</value></data>
+	<data name="EmailChangeLinkSent" xml:space="preserve"><value>A verification link was sent to the new address. Check your inbox.</value></data>
+	<data name="Sending" xml:space="preserve"><value>Sending...</value></data>
+	<data name="SendVerificationLink" xml:space="preserve"><value>Send verification link</value></data>
+	<data name="ProfileUpdated" xml:space="preserve"><value>Profile updated successfully.</value></data>
+	<data name="Saving" xml:space="preserve"><value>Saving...</value></data>
+	<data name="WantToChangePassword" xml:space="preserve"><value>Want to change your password?</value></data>
+	<data name="GoToChangePassword" xml:space="preserve"><value>Go to change password</value></data>
+	<data name="DataExport" xml:space="preserve"><value>Data export</value></data>
+	<data name="DataExportHint" xml:space="preserve"><value>Download a copy of all the data the app stores about you.</value></data>
+	<data name="DownloadMyData" xml:space="preserve"><value>Download my data (JSON)</value></data>
+	<data name="DangerZone" xml:space="preserve"><value>Danger zone</value></data>
+	<data name="DangerZoneHint" xml:space="preserve"><value>These actions affect access to your account.</value></data>
+	<data name="DeactivateAccount" xml:space="preserve"><value>Deactivate account</value></data>
+	<data name="DeleteAccountPermanently" xml:space="preserve"><value>Delete account permanently</value></data>
+	<data name="DeactivateConfirmTitle" xml:space="preserve"><value>Deactivate account?</value></data>
+	<data name="DeactivateConfirmText" xml:space="preserve"><value>Your account will remain, but you won't be able to sign in. It will reactivate the next time you log in.</value></data>
+	<data name="EnterPasswordToConfirm" xml:space="preserve"><value>Enter your password to confirm</value></data>
+	<data name="YesDeactivate" xml:space="preserve"><value>Yes, deactivate</value></data>
+	<data name="DeleteAccountConfirmTitle" xml:space="preserve"><value>Delete account permanently?</value></data>
+	<data name="DeleteAccountIrreversible1" xml:space="preserve"><value>This action is</value></data>
+	<data name="DeleteAccountIrreversible2" xml:space="preserve"><value>irreversible</value></data>
+	<data name="DeleteAccountIrreversible3" xml:space="preserve"><value>. All your data, including subscriptions, will be deleted.</value></data>
+	<data name="YesDeleteForever" xml:space="preserve"><value>Yes, delete forever</value></data>
+	<data name="NameCannotBeEmpty" xml:space="preserve"><value>Name cannot be empty.</value></data>
+	<data name="SaveProfileError" xml:space="preserve"><value>Failed to save changes.</value></data>
+	<data name="EnterNewEmail" xml:space="preserve"><value>Enter a new e-mail address.</value></data>
+	<data name="EmailChangeError" xml:space="preserve"><value>Failed to send verification link. Check that the e-mail isn't already in use.</value></data>
+	<data name="WrongPassword" xml:space="preserve"><value>Incorrect password.</value></data>
+	<data name="SharedSubscriptionsTitle" xml:space="preserve"><value>Shared subscriptions</value></data>
+	<data name="SharedSubscriptionsHint" xml:space="preserve"><value>Subscriptions you share with others.</value></data>
+	<data name="PendingInvites" xml:space="preserve"><value>Pending invites</value></data>
+	<data name="FromOwnerYourShare" xml:space="preserve"><value>From {0} · Your share:</value></data>
+	<data name="Accept" xml:space="preserve"><value>Accept</value></data>
+	<data name="Decline" xml:space="preserve"><value>Decline</value></data>
+	<data name="SharingWithOthers" xml:space="preserve"><value>Sharing with others</value></data>
+	<data name="CancelShare" xml:space="preserve"><value>Cancel</value></data>
+	<data name="NotSharingYet" xml:space="preserve"><value>You're not sharing any subscriptions yet.</value></data>
+	<data name="SharedWithMe" xml:space="preserve"><value>Shared with me</value></data>
+	<data name="Owner" xml:space="preserve"><value>Owner</value></data>
+	<data name="QrPayment" xml:space="preserve"><value>QR payment</value></data>
+	<data name="NobodySharesWithYou" xml:space="preserve"><value>Nobody is sharing a subscription with you yet.</value></data>
+	<data name="Close" xml:space="preserve"><value>Close</value></data>
+	<data name="StatusPending" xml:space="preserve"><value>awaiting response</value></data>
+	<data name="StatusActive" xml:space="preserve"><value>active</value></data>
+	<data name="StatusDeclined" xml:space="preserve"><value>declined</value></data>
+	<data name="OwnerNoBankAccount" xml:space="preserve"><value>The owner hasn't set up a bank account for payments.</value></data>
+	<data name="ActiveSessionsTitle" xml:space="preserve"><value>Active sessions</value></data>
+	<data name="ActiveSessionsHint" xml:space="preserve"><value>Overview of devices you're signed in on.</value></data>
+	<data name="RevokeOtherDevices" xml:space="preserve"><value>Sign out other devices</value></data>
+	<data name="ThisDevice" xml:space="preserve"><value>This device</value></data>
+	<data name="SignedInAt" xml:space="preserve"><value>signed in</value></data>
+	<data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
+	<data name="UnknownDevice" xml:space="preserve"><value>Unknown device</value></data>
+	<data name="UnknownBrowser" xml:space="preserve"><value>Unknown browser</value></data>
+	<data name="UnknownOs" xml:space="preserve"><value>Unknown OS</value></data>
+	<data name="BrowserOnOs" xml:space="preserve"><value>{0} on {1}</value></data>
+	<data name="AdminPanel" xml:space="preserve"><value>Admin panel</value></data>
+	<data name="EmailNotConfirmed" xml:space="preserve"><value>Your e-mail isn't confirmed. Please check your inbox.</value></data>
+	<data name="ResentCheckmark" xml:space="preserve"><value>Sent ✓</value></data>
+	<data name="ResendConfirmation" xml:space="preserve"><value>Resend</value></data>
+	<data name="NoAccessToPage" xml:space="preserve"><value>You don't have access to this page.</value></data>
+	<data name="PageNotFound" xml:space="preserve"><value>Page not found.</value></data>
+	<data name="BackHome" xml:space="preserve"><value>Back home</value></data>
+	<data name="AdminOverview" xml:space="preserve"><value>Admin overview</value></data>
+	<data name="AdminOverviewHint" xml:space="preserve"><value>Aggregate data for the whole application</value></data>
+	<data name="AppLogs" xml:space="preserve"><value>Application logs</value></data>
+	<data name="UserManagement" xml:space="preserve"><value>User management</value></data>
+	<data name="TotalUsers" xml:space="preserve"><value>Total users</value></data>
+	<data name="ConfirmedEmailsLabel" xml:space="preserve"><value>Confirmed e-mails</value></data>
+	<data name="ActiveLower" xml:space="preserve"><value>active</value></data>
+	<data name="UsersTitle" xml:space="preserve"><value>Users</value></data>
+	<data name="TotalUsersCount" xml:space="preserve"><value>{0} users total</value></data>
+	<data name="BackToOverview" xml:space="preserve"><value>Back to overview</value></data>
+	<data name="SubscriptionsCount" xml:space="preserve"><value>{0} subscriptions</value></data>
+	<data name="DeleteUserTitle" xml:space="preserve"><value>Delete user?</value></data>
+	<data name="DeleteUserConfirm" xml:space="preserve"><value>Are you sure you want to delete {0} ({1})? All their subscriptions will be deleted too. This action cannot be undone.</value></data>
+	<data name="LastEntriesCount" xml:space="preserve"><value>Last {0} entries</value></data>
+	<data name="ForgotPasswordTitle" xml:space="preserve"><value>Forgot password</value></data>
+	<data name="ForgotPasswordHint" xml:space="preserve"><value>Enter your e-mail and we'll send you a password reset link.</value></data>
+	<data name="ForgotPasswordSent" xml:space="preserve"><value>If the account exists, a password reset e-mail has been sent.</value></data>
+	<data name="BackToLogin" xml:space="preserve"><value>Back to login</value></data>
+	<data name="SendLink" xml:space="preserve"><value>Send link</value></data>
+	<data name="ChangePasswordTitle" xml:space="preserve"><value>Change password</value></data>
+	<data name="ChangePasswordHint" xml:space="preserve"><value>Set a new password for your account.</value></data>
+	<data name="PasswordChanged" xml:space="preserve"><value>Password changed successfully.</value></data>
+	<data name="CurrentPassword" xml:space="preserve"><value>Current password</value></data>
+	<data name="NewPassword" xml:space="preserve"><value>New password</value></data>
+	<data name="ConfirmNewPassword" xml:space="preserve"><value>Confirm new password</value></data>
+	<data name="ChangePasswordButton" xml:space="preserve"><value>Change password</value></data>
+	<data name="PasswordsDontMatch" xml:space="preserve"><value>New passwords don't match.</value></data>
+	<data name="PasswordTooShort" xml:space="preserve"><value>Password must be at least 6 characters.</value></data>
+	<data name="ChangePasswordError" xml:space="preserve"><value>Failed to change password. Check your current password.</value></data>
+	<data name="ResetPasswordTitle" xml:space="preserve"><value>New password</value></data>
+	<data name="ResetPasswordHint" xml:space="preserve"><value>Enter and confirm a new password for your account.</value></data>
+	<data name="InvalidLink" xml:space="preserve"><value>The link is invalid – required information is missing.</value></data>
+	<data name="ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
+	<data name="SetNewPassword" xml:space="preserve"><value>Set new password</value></data>
+	<data name="ConfirmEmailChangeTitle" xml:space="preserve"><value>Confirm e-mail change</value></data>
+	<data name="Verifying" xml:space="preserve"><value>Verifying...</value></data>
+	<data name="EmailChangedPleaseSignIn" xml:space="preserve"><value>Your e-mail was changed successfully. Please sign in again.</value></data>
+	<data name="BackToSettings" xml:space="preserve"><value>Back to settings</value></data>
+	<data name="LinkExpiredOrInvalid" xml:space="preserve"><value>The link is invalid or has expired.</value></data>
+	<data name="ConfirmEmailTitle" xml:space="preserve"><value>Confirm e-mail</value></data>
+	<data name="VerifyingEmail" xml:space="preserve"><value>Verifying e-mail...</value></data>
+	<data name="EmailConfirmedSuccess" xml:space="preserve"><value>Your e-mail was confirmed successfully.</value></data>
+	<data name="ContinueToApp" xml:space="preserve"><value>Continue to the app</value></data>
+	<data name="UnexpectedServerResponse" xml:space="preserve"><value>Unexpected server response.</value></data>
+	<data name="CannotConnectToServer" xml:space="preserve"><value>Cannot connect to the server. Check your connection.</value></data>
+	<data name="CannotConnectToServerShort" xml:space="preserve"><value>Cannot connect to the server.</value></data>
+	<data name="ErrorWithCode" xml:space="preserve"><value>Error {0}.</value></data>
+	<data name="NotSignedIn" xml:space="preserve"><value>You're not signed in.</value></data>
+	<data name="InDaysBrowserNotif" xml:space="preserve"><value>In {0} days</value></data>
+	<data name="PushNotifTitle" xml:space="preserve"><value>SubTracker Pro – Upcoming payment</value></data>
+	<data name="TwoFactorTitle" xml:space="preserve"><value>Two-factor authentication</value></data>
+	<data name="EnterRecoveryCode" xml:space="preserve"><value>Enter one of your recovery codes.</value></data>
+	<data name="EnterAuthenticatorCode" xml:space="preserve"><value>Enter the 6-digit code from your authenticator app.</value></data>
+	<data name="RecoveryCode" xml:space="preserve"><value>Recovery code</value></data>
+	<data name="VerificationCode" xml:space="preserve"><value>Verification code</value></data>
+	<data name="Verifying" xml:space="preserve"><value>Verifying...</value></data>
+	<data name="Verify" xml:space="preserve"><value>Verify</value></data>
+	<data name="UseAuthenticatorInstead" xml:space="preserve"><value>Use app code instead</value></data>
+	<data name="UseRecoveryCodeInstead" xml:space="preserve"><value>Use a recovery code</value></data>
+	<data name="EnterCode" xml:space="preserve"><value>Enter a code.</value></data>
+	<data name="TwoFactorEnabled" xml:space="preserve"><value>Two-factor authentication is enabled.</value></data>
+	<data name="RegenerateRecoveryCodes" xml:space="preserve"><value>Generate new recovery codes</value></data>
+	<data name="DisableTwoFactor" xml:space="preserve"><value>Disable two-factor authentication</value></data>
+	<data name="TwoFactorHint" xml:space="preserve"><value>Increase account security by requiring a verification code at sign-in.</value></data>
+	<data name="EnableTwoFactor" xml:space="preserve"><value>Enable two-factor authentication</value></data>
+	<data name="ScanQrCode" xml:space="preserve"><value>Scan the QR code with Google Authenticator, Authy, or a similar app.</value></data>
+	<data name="OrEnterKeyManually" xml:space="preserve"><value>Or enter the key manually</value></data>
+	<data name="ConfirmAndEnable" xml:space="preserve"><value>Confirm and enable</value></data>
+	<data name="RecoveryCodesTitle" xml:space="preserve"><value>Your recovery codes</value></data>
+	<data name="RecoveryCodesHint" xml:space="preserve"><value>Save these codes somewhere safe. Each can be used once to sign in if you lose access to your authenticator.</value></data>
+	<data name="IveSavedThem" xml:space="preserve"><value>I've saved them</value></data>
+	<data name="RegenerateRecoveryCodesHint" xml:space="preserve"><value>Old recovery codes will stop working.</value></data>
+	<data name="Regenerate" xml:space="preserve"><value>Generate</value></data>
+	<data name="DisableTwoFactorHint" xml:space="preserve"><value>Your account will be less secure.</value></data>
+	<data name="YesDisable" xml:space="preserve"><value>Yes, disable</value></data>
+	<data name="InvalidTwoFactorCode" xml:space="preserve"><value>Invalid verification code.</value></data>
+	<data name="ForceDisable2Fa" xml:space="preserve"><value>Force disable 2FA</value></data>
+	<data name="ForceDisable2FaTitle" xml:space="preserve"><value>Disable 2FA for this user?</value></data>
+	<data name="ForceDisable2FaConfirm" xml:space="preserve"><value>Are you sure you want to disable two-factor authentication for {0}? Only use this if they've lost access to both their authenticator and recovery codes.</value></data>
+	<data name="Confirm" xml:space="preserve"><value>Confirm</value></data>
+	<data name="CategoryStreaming" xml:space="preserve"><value>Streaming</value></data>
+	<data name="CategorySoftware" xml:space="preserve"><value>Software</value></data>
+	<data name="CategoryCloud" xml:space="preserve"><value>Cloud</value></data>
+	<data name="CategoryGaming" xml:space="preserve"><value>Gaming</value></data>
+	<data name="CategoryMusic" xml:space="preserve"><value>Music</value></data>
+	<data name="CategoryNews" xml:space="preserve"><value>News</value></data>
+	<data name="CategoryFitness" xml:space="preserve"><value>Fitness</value></data>
+	<data name="CategoryOther" xml:space="preserve"><value>Other</value></data>
+	<data name="ForgotPasswordLink" xml:space="preserve"><value>Forgot password?</value></data>
+	<data name="MockStreaming" xml:space="preserve"><value>Streaming service</value></data>
+	<data name="MockMusic" xml:space="preserve"><value>Music subscription</value></data>
+	<data name="MockDesignSuite" xml:space="preserve"><value>Design suite</value></data>
+	<data name="MockCloudStorage" xml:space="preserve"><value>Cloud storage</value></data>
 </root>

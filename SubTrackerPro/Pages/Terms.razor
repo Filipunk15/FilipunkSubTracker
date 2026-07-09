@@ -1,12 +1,47 @@
 ﻿@page "/terms"
-@layout AuthLayout
+@layout AppMainLayout
 
-<div class="page page--narrow" style="padding: 2rem;">
-    <h1>Podmínky použití</h1>
-    <p style="color:var(--tx2); margin-top:1rem;">
-        Verze 1.0, platná od @DateTime.Today.ToString("d.M.yyyy")
-    </p>
-    <p style="color:var(--tx2); margin-top:1.5rem;">
-        Toto je zástupný text podmínek použití. Nahraďte jej reálným obsahem před spuštěním appky pro veřejnost.
-    </p>
+<div class="page page--narrow" style="padding: 3rem 1.5rem;">
+    <div class="form-card">
+        <div class="form-grid" style="grid-template-columns: 1fr; padding: 2rem;">
+            <a href="/" style="color:var(--tx3); font-size:.85rem; margin-bottom:1.5rem; display:inline-flex; align-items:center; gap:.375rem; text-decoration:none;">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 12L6 8l4-4" /></svg>
+                Zpět na hlavní stránku
+            </a>
+
+            <h1 style="font-size:1.75rem; margin-bottom:.375rem;">Podmínky použití</h1>
+            <p style="color:var(--tx3); font-size:.85rem; margin-bottom:2rem;">
+                Verze 1.0, platná od @DateTime.Today.ToString("d.M.yyyy")
+            </p>
+
+            <div style="color:var(--tx2); line-height:1.7; font-size:.95rem;">
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">1. Úvodní ustanovení</h2>
+                <p>Tyto podmínky použití upravují vztah mezi provozovatelem aplikace SubTracker Pro (dále jen „Aplikace") a jejími uživateli. Registrací a používáním Aplikace vyjadřujete souhlas s těmito podmínkami.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">2. Popis služby</h2>
+                <p>Aplikace slouží k evidenci a přehledu opakovaných plateb (předplatných) uživatele. Aplikace neprovádí žádné platby jménem uživatele ani k nim nemá přístup – slouží výhradně k evidenci a připomínání.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">3. Registrace a účet</h2>
+                <p>Pro plné využití Aplikace je nutná registrace pomocí e-mailové adresy. Uživatel je povinen uvádět pravdivé údaje a chránit své přihlašovací údaje před zneužitím třetí osobou. Za veškerou aktivitu provedenou pod svým účtem odpovídá uživatel.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">4. Sdílení předplatných</h2>
+                <p>Aplikace umožňuje sdílet informace o předplatném s dalšími registrovanými uživateli a zobrazit orientační rozpočet nákladů formou QR platby. Aplikace nezprostředkovává ani negarantuje platbu mezi uživateli – vyrovnání závazků probíhá zcela mimo Aplikaci, na odpovědnost zúčastněných uživatelů.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">5. Ochrana osobních údajů</h2>
+                <p>Zpracování osobních údajů se řídí samostatnými Zásadami ochrany osobních údajů. Uživatel má právo na přístup ke svým datům, jejich export a výmaz, a to přímo v nastavení účtu.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">6. Omezení odpovědnosti</h2>
+                <p>Aplikace je poskytována „tak, jak je", bez záruky nepřetržité dostupnosti nebo bezchybného provozu. Provozovatel neodpovídá za škodu vzniklou v důsledku výpadku služby, ztráty dat nebo nesprávně zadaných údajů uživatelem, ani za finanční ztráty vzniklé v souvislosti s využíváním funkce sdílení předplatných.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">7. Zrušení účtu</h2>
+                <p>Uživatel může svůj účet kdykoliv deaktivovat nebo trvale smazat v nastavení účtu. Trvalé smazání je nevratné a vede k odstranění všech souvisejících dat.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">8. Změny podmínek</h2>
+                <p>Provozovatel si vyhrazuje právo tyto podmínky v přiměřeném rozsahu měnit. O podstatných změnách budou uživatelé informováni prostřednictvím Aplikace nebo e-mailem.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">9. Kontakt</h2>
+                <p>V případě dotazů k těmto podmínkám nás můžete kontaktovat na e-mailové adrese uvedené v Aplikaci.</p>
+            </div>
+        </div>
+    </div>
 </div>
