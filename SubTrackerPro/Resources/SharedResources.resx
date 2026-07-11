@@ -426,4 +426,55 @@
 	<data name="MockMusic" xml:space="preserve"><value>Hudební předplatné</value></data>
 	<data name="MockDesignSuite" xml:space="preserve"><value>Grafický balíček</value></data>
 	<data name="MockCloudStorage" xml:space="preserve"><value>Cloudové úložiště</value></data>
+	<data name="SupportTitle" xml:space="preserve"><value>Podpora</value></data>
+	<data name="SupportHint" xml:space="preserve"><value>Nahlaste chybu nebo navrhněte vylepšení.</value></data>
+	<data name="ReportBug" xml:space="preserve"><value>Nahlásit chybu</value></data>
+	<data name="SuggestImprovement" xml:space="preserve"><value>Navrhnout vylepšení</value></data>
+	<data name="SupportSent" xml:space="preserve"><value>Děkujeme, váš podnět byl odeslán.</value></data>
+	<data name="ProblemTitle" xml:space="preserve"><value>Název problému</value></data>
+	<data name="ImprovementTitle" xml:space="preserve"><value>Název vylepšení</value></data>
+	<data name="SubjectPlaceholder" xml:space="preserve"><value>Stručný popis v pár slovech</value></data>
+	<data name="BugDescPlaceholder" xml:space="preserve"><value>Popište, co se stalo a co jste očekávali...</value></data>
+	<data name="FeatureDescPlaceholder" xml:space="preserve"><value>Popište váš nápad...</value></data>
+	<data name="PageWhereItHappened" xml:space="preserve"><value>Stránka, kde se to stalo</value></data>
+	<data name="FillRequiredFields" xml:space="preserve"><value>Vyplňte prosím název a popis.</value></data>
+	<data name="SendSupportRequest" xml:space="preserve"><value>Odeslat</value></data>
+	<data name="SupportSendError" xml:space="preserve"><value>Nepodařilo se odeslat. Zkuste to prosím znovu.</value></data>
+	<data name="TicketsTitle" xml:space="preserve"><value>Nahlášené podněty</value></data>
+	<data name="TotalTicketsCount" xml:space="preserve"><value>{0} podnětů celkem</value></data>
+	<data name="StatusNew" xml:space="preserve"><value>Nové</value></data>
+	<data name="StatusInProgress" xml:space="preserve"><value>Řeší se</value></data>
+	<data name="StatusResolved" xml:space="preserve"><value>Vyřešeno</value></data>
+	<data name="StatusClosed" xml:space="preserve"><value>Uzavřeno</value></data>
+	<data name="FillEmailAndPassword" xml:space="preserve"><value>Vyplňte prosím e-mail a heslo.</value></data>
+	<data name="PrivacyPolicy" xml:space="preserve"><value>Ochrana údajů</value></data>
+	<data name="GroupsTitle" xml:space="preserve"><value>Skupiny</value></data>
+	<data name="GroupsHint" xml:space="preserve"><value>Organizujte sdílená předplatná do skupin.</value></data>
+	<data name="CreateGroup" xml:space="preserve"><value>Vytvořit skupinu</value></data>
+	<data name="YouAreOwner" xml:space="preserve"><value>Jste vlastník</value></data>
+	<data name="MembersCount" xml:space="preserve"><value>{0} členů</value></data>
+	<data name="NoGroupsYet" xml:space="preserve"><value>Zatím žádné skupiny</value></data>
+	<data name="NoGroupsHint" xml:space="preserve"><value>Vytvořte skupinu a sdílejte předplatná s více lidmi najednou.</value></data>
+	<data name="GroupName" xml:space="preserve"><value>Název skupiny</value></data>
+	<data name="GroupNamePlaceholder" xml:space="preserve"><value>Kamarádi, Rodina, Spolubydlící...</value></data>
+	<data name="Create" xml:space="preserve"><value>Vytvořit</value></data>
+	<data name="EnterGroupName" xml:space="preserve"><value>Zadejte název skupiny.</value></data>
+	<data name="GroupNotFoundClient" xml:space="preserve"><value>Skupina nenalezena.</value></data>
+	<data name="OwnedBy" xml:space="preserve"><value>Vlastník:</value></data>
+	<data name="InviteMember" xml:space="preserve"><value>Pozvat člena</value></data>
+	<data name="Members" xml:space="preserve"><value>Členové</value></data>
+	<data name="Remove" xml:space="preserve"><value>Odebrat</value></data>
+	<data name="GroupSubscriptions" xml:space="preserve"><value>Předplatná ve skupině</value></data>
+	<data name="NoSubscriptionsInGroup" xml:space="preserve"><value>Ve skupině zatím nejsou žádná předplatná.</value></data>
+	<data name="EditShares" xml:space="preserve"><value>Upravit podíly</value></data>
+	<data name="TotalAssigned" xml:space="preserve"><value>Přiřazeno celkem: {0} %</value></data>
+	<data name="SharesExceed100Client" xml:space="preserve"><value>Součet podílů nesmí přesáhnout 100 %.</value></data>
+	<data name="AssignToGroup" xml:space="preserve"><value>Přiřadit do skupiny</value></data>
+	<data name="Group" xml:space="preserve"><value>Skupina</value></data>
+	<data name="NoneSelect" xml:space="preserve"><value>— nevybráno —</value></data>
+	<data name="Assign" xml:space="preserve"><value>Přiřadit</value></data>
+	<data name="NoGroupsToAssign" xml:space="preserve"><value>Nemáte žádné skupiny.</value></data>
+	<data name="SelectGroup" xml:space="preserve"><value>Vyberte skupinu.</value></data>
+	<data name="SharedInGroups" xml:space="preserve"><value>Sdíleno ve skupinách</value></data>
+	<data name="SharedInGroup" xml:space="preserve"><value>Sdíleno ve skupině</value></data>
 </root>

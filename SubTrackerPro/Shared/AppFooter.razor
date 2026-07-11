@@ -1,10 +1,19 @@
 ﻿@using SubTrackerPro.Resources
 @inject IStringLocalizer<SharedResources> Loc
 
-<footer class="landing-footer">
-    <span>© @DateTime.Today.Year SubTracker Pro</span>
-    <span>
-        <a href="/terms" style="color:var(--tx3);">@Loc["TermsOfUse"]</a>
-    </span>
-    <span>@Loc["LandingMadeIn"]</span>
+<footer class="app-footer">
+    <div class="app-footer__brand">
+        <img src="/logo.png" alt="SubTrackerPro" class="app-footer__logo" />
+        <span>SubTracker<em>Pro</em></span>
+    </div>
+
+    <nav class="app-footer__links">
+        <a href="/terms">@Loc["TermsOfUse"]</a>
+        <span class="app-footer__dot"></span>
+        <a href="/privacy">@Loc["PrivacyPolicy"]</a>
+    </nav>
+
+    <div class="app-footer__meta">
+        © @DateTime.Today.Year SubTracker Pro · @Loc["LandingMadeIn"]
+    </div>
 </footer>

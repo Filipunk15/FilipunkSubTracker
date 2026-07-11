@@ -60,6 +60,13 @@ builder.Services.AddScoped<SharingService>(sp =>
     return new SharingService(factory.CreateClient("API"), loc);
 });
 
+builder.Services.AddScoped<GroupService>(sp =>
+{
+    var factory = sp.GetRequiredService<IHttpClientFactory>();
+    var loc = sp.GetRequiredService<IStringLocalizer<SharedResources>>();
+    return new GroupService(factory.CreateClient("API"), loc);
+});
+
 builder.Services.AddScoped<NotificationService>();
 
 // ── Auth state ─────────────────────────────────────────────

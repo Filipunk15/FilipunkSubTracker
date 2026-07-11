@@ -5,7 +5,8 @@
 
 <div class="lang-switcher">
     <button class="lang-switcher__btn" @onclick="ToggleMenu">
-        @currentLang.ToUpper()
+        <img src="@($"/flags/{FlagCode(currentLang)}.svg")" alt="" class="lang-switcher__flag" />
+        <span>@currentLang.ToUpper()</span>
         <svg viewBox="0 0 16 16" fill="currentColor" class="lang-chevron @(menuOpen ? "open" : "")">
             <path d="M4 6l4 4 4-4" />
         </svg>
@@ -15,10 +16,12 @@
     {
         <div class="lang-dropdown">
             <button class="lang-item @(currentLang == "cs" ? "active" : "")" @onclick='() => SetLanguage("cs")'>
-                🇨🇿 Čeština
+                <img src="/flags/cz.svg" alt="" class="lang-switcher__flag" />
+                Čeština
             </button>
             <button class="lang-item @(currentLang == "en" ? "active" : "")" @onclick='() => SetLanguage("en")'>
-                🇬🇧 English
+                <img src="/flags/gb.svg" alt="" class="lang-switcher__flag" />
+                English
             </button>
         </div>
         <div class="lang-backdrop" @onclick="() => menuOpen = false"></div>
@@ -36,6 +39,13 @@
     }
 
     private void ToggleMenu() => menuOpen = !menuOpen;
+
+    private static string FlagCode(string lang) => lang switch
+    {
+        "cs" => "cz",
+        "en" => "gb",
+        _ => "cz"
+    };
 
     private async Task SetLanguage(string lang)
     {
@@ -55,10 +65,9 @@
                 var http = HttpFactory.CreateClient("API");
                 await http.PostAsJsonAsync("api/account/language", new { language = lang });
             }
-            catch {}
+            catch { }
         }
 
         Nav.NavigateTo(Nav.Uri, forceLoad: true);
     }
-
 }

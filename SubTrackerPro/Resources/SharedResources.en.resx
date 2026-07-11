@@ -494,4 +494,55 @@
 	<data name="MockMusic" xml:space="preserve"><value>Music subscription</value></data>
 	<data name="MockDesignSuite" xml:space="preserve"><value>Design suite</value></data>
 	<data name="MockCloudStorage" xml:space="preserve"><value>Cloud storage</value></data>
+	<data name="SupportTitle" xml:space="preserve"><value>Support</value></data>
+	<data name="SupportHint" xml:space="preserve"><value>Report a bug or suggest an improvement.</value></data>
+	<data name="ReportBug" xml:space="preserve"><value>Report a bug</value></data>
+	<data name="SuggestImprovement" xml:space="preserve"><value>Suggest improvement</value></data>
+	<data name="SupportSent" xml:space="preserve"><value>Thanks, your request has been sent.</value></data>
+	<data name="ProblemTitle" xml:space="preserve"><value>Problem title</value></data>
+	<data name="ImprovementTitle" xml:space="preserve"><value>Improvement title</value></data>
+	<data name="SubjectPlaceholder" xml:space="preserve"><value>Brief description in a few words</value></data>
+	<data name="BugDescPlaceholder" xml:space="preserve"><value>Describe what happened and what you expected...</value></data>
+	<data name="FeatureDescPlaceholder" xml:space="preserve"><value>Describe your idea...</value></data>
+	<data name="PageWhereItHappened" xml:space="preserve"><value>Page where it happened</value></data>
+	<data name="FillRequiredFields" xml:space="preserve"><value>Please fill in the title and description.</value></data>
+	<data name="SendSupportRequest" xml:space="preserve"><value>Send</value></data>
+	<data name="SupportSendError" xml:space="preserve"><value>Failed to send. Please try again.</value></data>
+	<data name="TicketsTitle" xml:space="preserve"><value>Reported issues</value></data>
+	<data name="TotalTicketsCount" xml:space="preserve"><value>{0} issues total</value></data>
+	<data name="StatusNew" xml:space="preserve"><value>New</value></data>
+	<data name="StatusInProgress" xml:space="preserve"><value>In progress</value></data>
+	<data name="StatusResolved" xml:space="preserve"><value>Resolved</value></data>
+	<data name="StatusClosed" xml:space="preserve"><value>Closed</value></data>
+	<data name="FillEmailAndPassword" xml:space="preserve"><value>Please enter your email and password.</value></data>
+	<data name="PrivacyPolicy" xml:space="preserve"><value>Privacy Policy</value></data>
+	<data name="GroupsTitle" xml:space="preserve"><value>Groups</value></data>
+	<data name="GroupsHint" xml:space="preserve"><value>Organize shared subscriptions into groups.</value></data>
+	<data name="CreateGroup" xml:space="preserve"><value>Create group</value></data>
+	<data name="YouAreOwner" xml:space="preserve"><value>You're the owner</value></data>
+	<data name="MembersCount" xml:space="preserve"><value>{0} members</value></data>
+	<data name="NoGroupsYet" xml:space="preserve"><value>No groups yet</value></data>
+	<data name="NoGroupsHint" xml:space="preserve"><value>Create a group to share subscriptions with multiple people at once.</value></data>
+	<data name="GroupName" xml:space="preserve"><value>Group name</value></data>
+	<data name="GroupNamePlaceholder" xml:space="preserve"><value>Friends, Family, Roommates...</value></data>
+	<data name="Create" xml:space="preserve"><value>Create</value></data>
+	<data name="EnterGroupName" xml:space="preserve"><value>Enter a group name.</value></data>
+	<data name="GroupNotFoundClient" xml:space="preserve"><value>Group not found.</value></data>
+	<data name="OwnedBy" xml:space="preserve"><value>Owner:</value></data>
+	<data name="InviteMember" xml:space="preserve"><value>Invite member</value></data>
+	<data name="Members" xml:space="preserve"><value>Members</value></data>
+	<data name="Remove" xml:space="preserve"><value>Remove</value></data>
+	<data name="GroupSubscriptions" xml:space="preserve"><value>Subscriptions in group</value></data>
+	<data name="NoSubscriptionsInGroup" xml:space="preserve"><value>No subscriptions in this group yet.</value></data>
+	<data name="EditShares" xml:space="preserve"><value>Edit shares</value></data>
+	<data name="TotalAssigned" xml:space="preserve"><value>Total assigned: {0}%</value></data>
+	<data name="SharesExceed100Client" xml:space="preserve"><value>Total shares cannot exceed 100%.</value></data>
+	<data name="AssignToGroup" xml:space="preserve"><value>Assign to group</value></data>
+	<data name="Group" xml:space="preserve"><value>Group</value></data>
+	<data name="NoneSelect" xml:space="preserve"><value>— none selected —</value></data>
+	<data name="Assign" xml:space="preserve"><value>Assign</value></data>
+	<data name="NoGroupsToAssign" xml:space="preserve"><value>You don't have any groups.</value></data>
+	<data name="SelectGroup" xml:space="preserve"><value>Select a group.</value></data>
+	<data name="SharedInGroups" xml:space="preserve"><value>Shared in groups</value></data>
+	<data name="SharedInGroup" xml:space="preserve"><value>Shared in group</value></data>
 </root>

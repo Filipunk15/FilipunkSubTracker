@@ -139,6 +139,36 @@
                 {
                     <div class="empty-row">@Loc["NoMorePaymentsThisMonth"]</div>
                 }
+
+                @if (groupShared.Any())
+                {
+                    <section class="dash-section">
+                        <div class="dash-section__hd">
+                            <span>@Loc["SharedInGroups"]</span>
+                            <span class="section-count">@groupShared.Count</span>
+                        </div>
+                        <div class="event-list">
+                            @foreach (var s in groupShared)
+                            {
+                                <div class="event-row">
+                                    <div class="event-dot" style="background: @s.Color"></div>
+                                    <div class="event-info">
+                                        <span class="event-name">@s.SubscriptionName</span>
+                                        <span class="event-cat">
+                                            @Loc["SharedInGroup"] <a href="@($"/groups/{s.GroupId}")" style="color:var(--brand-lite);">@s.GroupName</a>
+                                            · @s.Percentage.ToString("0.##")%
+                                        </span>
+                                    </div>
+                                    <div class="event-right">
+                                        <span class="event-amount"><CurrencyAmount Amount="s.Amount" FromCurrency="@s.Currency" /></span>
+                                        <span class="chip">@s.NextBillingDate.ToString("d. M.")</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                }
+
             </section>
         </div>
 
@@ -190,11 +220,13 @@
     private List<Subscription> upcoming7 = new();
     private List<Subscription> upcoming30only = new();
     private List<Subscription> overdue = new();
+    private List<GroupSharedSubscription> groupShared = new();
     private Dictionary<string, decimal> byCategory = new();
     private decimal totalMonthly, totalYearly, weekTotal, monthTotal;
     private int activeCount, weekCount, monthCount;
     private string mainCurrency = "CZK";
     private string notifPermission = "default";
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -227,6 +259,8 @@
 
         notifPermission = await Notif.GetPermissionAsync();
         await Notif.NotifyUpcomingAsync(upcoming7);
+
+        groupShared = await Subs.GetGroupSharedAsync();
     }
 
     private async Task RequestNotif()

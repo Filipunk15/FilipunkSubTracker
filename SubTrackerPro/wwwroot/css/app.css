@@ -990,14 +990,64 @@ button { font-family: inherit; }
 .cta-section h2 { font-size: 2.5rem; font-weight: 900; letter-spacing: -1px; margin-bottom: .875rem; }
 .cta-section p  { font-size: 1rem; color: var(--tx2); margin-bottom: 2rem; }
 
-.landing-footer {
+.app-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .875rem;
+    padding: 3rem 1.5rem 2.5rem;
+    border-top: 1px solid var(--b1);
+    text-align: center;
+}
+
+.app-footer__brand {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 1.5rem 2rem;
-    border-top: 1px solid var(--b1);
-    font-size: .8rem;
+    gap: .5rem;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--tx1);
+}
+
+    .app-footer__brand em {
+        color: var(--brand);
+        font-style: normal;
+    }
+
+.app-footer__logo {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    object-fit: cover;
+}
+
+.app-footer__links {
+    display: flex;
+    align-items: center;
+    gap: .875rem;
+}
+
+    .app-footer__links a {
+        color: var(--tx2);
+        font-size: .85rem;
+        text-decoration: none;
+        transition: var(--t);
+    }
+
+        .app-footer__links a:hover {
+            color: var(--brand-lite);
+        }
+
+.app-footer__dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--tx3);
+}
+
+.app-footer__meta {
     color: var(--tx3);
+    font-size: .78rem;
 }
 
 /* ── AUTH PAGES ──────────────────────────────────────────── */
@@ -1330,6 +1380,20 @@ button { font-family: inherit; }
     flex-shrink: 0;
 }
 
+.lang-switcher__flag {
+    width: 18px;
+    height: 13px;
+    object-fit: cover;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.lang-item {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+}
+
 /* ============ FEATURES v2 - editorial list ============ */
 .features-v2 {
     max-width: 960px;
@@ -1449,6 +1513,58 @@ button { font-family: inherit; }
         box-shadow: 0 8px 24px rgba(0,0,0,.3);
     }
 
+/* ── SUPPORT TICKETS ──────────────────────────────────────────── */
+
+.support-fab {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--grad);
+    color: white;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(255,107,53,.35);
+    transition: var(--t);
+    z-index: 400;
+}
+
+    .support-fab:hover {
+        transform: scale(1.08);
+        box-shadow: 0 8px 24px rgba(255,107,53,.45);
+    }
+
+.support-modal {
+    max-width: 420px;
+    text-align: left;
+}
+
+.btn-secondary.active {
+    background: var(--grad);
+    color: white;
+    border-color: transparent;
+}
+
+.support__modal__actions {
+    margin-top: 1.25rem;
+    display: flex;
+    gap: .75rem;
+    justify-content: center;
+}
+
+
+/* ── RESPONSIVE ──────────────────────────────────────────── */
+@media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2,1fr); }
+    .dash-cols { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: repeat(2,1fr); }
+}
+
 @media (max-width: 860px) {
     .hero-v2 {
         grid-template-columns: 1fr;
@@ -1467,14 +1583,6 @@ button { font-family: inherit; }
     }
 }
 
-
-
-/* ── RESPONSIVE ──────────────────────────────────────────── */
-@media (max-width: 960px) {
-    .kpi-grid { grid-template-columns: repeat(2,1fr); }
-    .dash-cols { grid-template-columns: 1fr; }
-    .features-grid { grid-template-columns: repeat(2,1fr); }
-}
 
 @media (max-width: 720px) {
     .auth-left { display: none; }
@@ -1497,6 +1605,25 @@ button { font-family: inherit; }
     .filter-bar { flex-direction: column; }
     .search-wrap { width: 100%; }
     .filter-select { width: 100%; }
+    .app-footer {
+        flex-direction: column;
+        text-align: center;
+        padding: 1.5rem;
+        gap: 1rem;
+    }
+
+    .app-footer__links {
+        gap: 1.25rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .support-fab {
+        bottom: 1rem;
+        right: 1rem;
+        width: 46px;
+        height: 46px;
+    }
 }
 
 @media (max-width: 480px) {

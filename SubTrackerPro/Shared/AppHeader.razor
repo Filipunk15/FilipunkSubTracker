@@ -8,7 +8,14 @@
     </a>
     <div class="landing-nav__actions">
         <LanguageSwitcher />
-        <a href="/login" class="btn-ghost">@Loc["LandingLogin"]</a>
-        <a href="/register" class="btn-cta btn-cta--sm">@Loc["LandingStartFree"] →</a>
+        <AuthorizeView>
+            <Authorized>
+                <a href="/dashboard" class="btn-cta btn-cta--sm">@Loc["DashboardTitle"] →</a>
+            </Authorized>
+            <NotAuthorized>
+                <a href="/login" class="btn-ghost">@Loc["LandingLogin"]</a>
+                <a href="/register" class="btn-cta btn-cta--sm">@Loc["LandingStartFree"] →</a>
+            </NotAuthorized>
+        </AuthorizeView>
     </div>
 </header>

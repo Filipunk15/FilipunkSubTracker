@@ -149,4 +149,12 @@
 	<data name="InvalidTwoFactorCode" xml:space="preserve"><value>Invalid verification code.</value></data>
 	<data name="TwoFactorSessionExpired" xml:space="preserve"><value>Session expired, please sign in again.</value></data>
 	<data name="TwoFactorNotEnabledForUser" xml:space="preserve"><value>The user doesn't have two-factor authentication enabled.</value></data>
+	<data name="GroupNotFound" xml:space="preserve"><value>Group not found.</value></data>
+	<data name="SubscriptionAssignedToGroup" xml:space="preserve"><value>Subscription assigned to the group.</value></data>
+	<data name="SubscriptionNotInGroup" xml:space="preserve"><value>Subscription is not assigned to any group.</value></data>
+	<data name="SharesExceed100" xml:space="preserve"><value>The total share cannot exceed 100%.</value></data>
+	<data name="InvalidGroupMember" xml:space="preserve"><value>Invalid group member.</value></data>
+	<data name="PercentageCannotBeNegative" xml:space="preserve"><value>Share cannot be negative.</value></data>
+	<data name="SharesUpdated" xml:space="preserve"><value>Shares updated.</value></data>
+	<data name="NoShareAssigned" xml:space="preserve"><value>You don't have a share assigned for this subscription.</value></data>
 </root>

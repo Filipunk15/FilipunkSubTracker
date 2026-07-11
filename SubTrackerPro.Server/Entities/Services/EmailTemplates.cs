@@ -51,19 +51,40 @@
                    $"Dobrý den {displayName},<br><br>E-mail vašeho účtu byl změněn na {newEmail}. Pokud jste to nebyli vy, neprodleně nás kontaktujte.");
 
         public static (string Subject, string Body) UpcomingPayment(string lang, string displayName, string subName, decimal amount, string currency, int daysUntil) =>
-    lang == "en"
+        lang == "en"
         ? ($"Upcoming payment: {subName}",
            $"Hello {displayName},<br><br>Your subscription <strong>{subName}</strong> ({amount:N0} {currency}) will renew in {daysUntil} day(s).<br><br>Manage your subscriptions in SubTrackerPro.")
         : ($"Blížící se platba: {subName}",
            $"Dobrý den {displayName},<br><br>Vaše předplatné <strong>{subName}</strong> ({amount:N0} {currency}) se obnoví za {daysUntil} den(dní).<br><br>Spravujte svá předplatná v SubTrackerPro.");
 
         public static (string Subject, string Body) ShareInvite(string lang, string ownerName, string subName, string link) =>
-    lang == "en"
+        lang == "en"
         ? ($"{ownerName} invited you to share {subName}",
            $"Hello,<br><br>{ownerName} invited you to share the subscription <strong>{subName}</strong> on SubTrackerPro.<br><br>" +
            $"<a href=\"{link}\">View invitation</a>")
         : ($"{ownerName} vás pozval ke sdílení {subName}",
            $"Dobrý den,<br><br>{ownerName} vás pozval ke sdílení předplatného <strong>{subName}</strong> v SubTrackerPro.<br><br>" +
            $"<a href=\"{link}\">Zobrazit pozvánku</a>");
+
+        public static (string Subject, string Body) NewTicketNotification(string lang, string ticketSubject, string category, string userEmail, string description, string? pageUrl) =>
+        lang == "en"
+        ? ($"New: {ticketSubject}",
+           $"New {category} from {userEmail}<br>Page: {pageUrl}<br><br>{description}")
+        : ($"Nové: {ticketSubject}",
+           $"Nový podnět ({category}) od {userEmail}<br>Stránka: {pageUrl}<br><br>{description}");
+
+        public static (string Subject, string Body) GroupInvite(string lang, string ownerName, string groupName, string link) =>
+            lang == "en"
+                ? ($"{ownerName} invited you to a group: {groupName}",
+                   $"Hello,<br><br>{ownerName} invited you to join the group <strong>{groupName}</strong> on SubTrackerPro.<br><br><a href=\"{link}\">View group</a>")
+                : ($"{ownerName} vás pozval do skupiny {groupName}",
+                   $"Dobrý den,<br><br>{ownerName} vás pozval do skupiny <strong>{groupName}</strong> v SubTrackerPro.<br><br><a href=\"{link}\">Zobrazit skupinu</a>");
+
+        public static (string Subject, string Body) GroupMemberLeft(string lang, string groupName, string memberEmail) =>
+            lang == "en"
+                ? ($"{memberEmail} left {groupName}",
+                   $"{memberEmail} left the group <strong>{groupName}</strong>. Their share of shared subscriptions has been reassigned to the owner, who may redistribute it.")
+                : ($"{memberEmail} opustil(a) skupinu {groupName}",
+                   $"{memberEmail} opustil(a) skupinu <strong>{groupName}</strong>. Jeho/její podíl na sdílených předplatných byl přesunut na vlastníka, který jej může znovu rozdělit.");
     }
 }

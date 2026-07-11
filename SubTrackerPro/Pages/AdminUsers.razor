@@ -37,7 +37,7 @@
                     </div>
                     <div class="event-right" style="flex-direction:row; gap:.5rem; align-items:center;">
                         <select class="filter-select" @onchange="e => ChangePlan(u, e.Value?.ToString() ?? u.Plan)" value="@u.Plan">
-                            <option value="Free">Free</option>
+                            <option value="Basic">Basic</option>
                             <option value="Pro">Pro</option>
                         </select>
                         @if (u.TwoFactorEnabled)

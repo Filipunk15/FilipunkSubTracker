@@ -27,6 +27,8 @@ public class Subscription
 
     public int DaysUntilNextBilling => (NextBillingDate.Date - DateTime.Today).Days;
 
+    public Guid? GroupId { get; set; }
+
     public decimal MonthlyEquivalent => BillingCycle switch
     {
         BillingCycle.Weekly  => Amount * 4.33m,

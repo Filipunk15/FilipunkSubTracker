@@ -14,5 +14,7 @@ public class SubscriptionEntity
     public string   Category        { get; set; } = "Ostatní";
     public string   Color           { get; set; } = "#6366f1";
     public bool     IsActive        { get; set; } = true;
+    public Guid? GroupId { get; set; }
+    public Group? Group { get; set; }
     public DateTime CreatedAt       { get; set; } = DateTime.UtcNow;
 }

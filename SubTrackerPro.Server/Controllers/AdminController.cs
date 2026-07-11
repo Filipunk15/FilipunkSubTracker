@@ -101,7 +101,7 @@ public class AdminController : ControllerBase
         var stats = new AdminStatsResponse
         {
             TotalUsers = users.Count,
-            FreeUsers = users.Count(u => u.Plan == "Free"),
+            FreeUsers = users.Count(u => u.Plan == "Basic"),
             ProUsers = users.Count(u => u.Plan == "Pro"),
             ConfirmedEmails = users.Count(u => u.EmailConfirmed),
             TotalSubscriptions = await _db.Subscriptions.CountAsync(),
@@ -165,6 +165,43 @@ public class AdminController : ControllerBase
         await _userManager.ResetAuthenticatorKeyAsync(user);
 
         _logger.LogWarning("Admin {AdminId} vypnul 2FA uživateli {UserId}", CurrentUserId, id);
+        return Ok();
+    }
+
+    [HttpGet("tickets")]
+    public async Task<IActionResult> GetTickets()
+    {
+        var tickets = await _db.SupportTicket
+            .Include(t => t.User)
+            .OrderByDescending(t => t.CreatedAt)
+            .Select(t => new TicketResponse
+            {
+                Id = t.Id,
+                Subject = t.Subject,
+                Description = t.Description,
+                Category = t.Category.ToString(),
+                Status = t.Status.ToString(),
+                PageUrl = t.PageUrl,
+                ContactEmail = t.ContactEmail,
+                UserDisplayName = t.User != null ? t.User.DisplayName : null,
+                CreatedAt = t.CreatedAt,
+                UpdatedAt = t.UpdatedAt
+            })
+            .ToListAsync();
+
+        return Ok(tickets);
+    }
+
+    [HttpPut("tickets/{id}/status")]
+    public async Task<IActionResult> UpdateTicketStatus(Guid id, [FromBody] UpdateTicketStatusRequest req)
+    {
+        var ticket = await _db.SupportTicket.FirstOrDefaultAsync(t => t.Id == id);
+        if (ticket == null) return NotFound();
+
+        ticket.Status = req.Status;
+        ticket.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
         return Ok();
     }
 }

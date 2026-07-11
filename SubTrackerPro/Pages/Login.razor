@@ -96,6 +96,13 @@
     private async Task DoLogin()
     {
         error = null;
+        
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+        {
+            error = Loc["FillEmailAndPassword"];
+            return;
+        }
+        
         loading = true;
         var (ok, requiresTwoFactor, twoFactorToken, err) = await Auth.LoginAsync(email, password);
 

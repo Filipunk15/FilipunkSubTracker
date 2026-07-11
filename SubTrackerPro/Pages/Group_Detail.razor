@@ -1,0 +1,318 @@
+﻿@page "/groups/{Id:guid}"
+@attribute [Authorize]
+@using SubTrackerPro.Resources
+@inject GroupService Groups
+@inject CurrencyState Currency
+@inject IStringLocalizer<SharedResources> Loc
+
+<div class="page">
+    @if (isLoading)
+    {
+        <p style="color:var(--tx2);">@Loc["Loading"]</p>
+    }
+    else if (group == null)
+    {
+        <div class="empty-state"><p>@Loc["GroupNotFoundClient"]</p></div>
+    }
+    else
+    {
+        <div class="page__header">
+            <div>
+                <h1>@group.Name</h1>
+                <p class="page__sub">@Loc["OwnedBy"] @group.OwnerDisplayName</p>
+            </div>
+            @if (isOwner)
+            {
+                <button class="btn-cta btn-cta--sm" @onclick="() => showInviteModal = true">+ @Loc["InviteMember"]</button>
+            }
+        </div>
+
+        <section class="dash-section">
+            <div class="dash-section__hd">
+                <span>@Loc["Members"]</span>
+                <span class="section-count">@group.Members.Count</span>
+            </div>
+            <div class="event-list">
+                @foreach (var m in group.Members)
+                {
+                    <div class="event-row">
+                        <div class="event-dot" style="background: @(m.Status == "Accepted" ? "var(--ok)" : m.Status == "Pending" ? "var(--warn)" : "var(--tx3)")"></div>
+                        <div class="event-info">
+                            <span class="event-name">@(m.DisplayName ?? m.Email)</span>
+                            <span class="event-cat">@StatusLabel(m.Status)</span>
+                        </div>
+                        @if (isOwner)
+                        {
+                            <button class="icon-btn icon-btn--danger" @onclick="() => RemoveMember(m.Id)" title="@Loc["Remove"]">
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="dash-section">
+            <div class="dash-section__hd">
+                <span>@Loc["GroupSubscriptions"]</span>
+                <span class="section-count">@group.Subscriptions.Count</span>
+            </div>
+            @if (group.Subscriptions.Any())
+            {
+                <div class="event-list">
+                    @foreach (var s in group.Subscriptions)
+                    {
+                        var myShare = s.MemberShares.FirstOrDefault(ms => currentUserEmail != null && ms.Email == currentUserEmail);
+                        <div class="event-row" style="flex-wrap:wrap; align-items:flex-start;">
+                            <div class="event-info" style="flex:1; min-width:220px;">
+                                <span class="event-name">@s.Name</span>
+                                <span class="event-cat">@Loc["Owner"]: @s.OwnerDisplayName · @s.NextBillingDate.ToString("d.M.yyyy")</span>
+                                <div style="margin-top:.5rem; display:flex; flex-wrap:wrap; gap:.5rem;">
+                                    @foreach (var ms in s.MemberShares)
+                                    {
+                                        <span class="chip">@(ms.DisplayName ?? ms.Email): @ms.Percentage.ToString("0.##")% (<CurrencyAmount Amount="ms.Amount" FromCurrency="@s.Currency" />)</span>
+                                    }
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:.5rem;">
+                                @if (s.OwnerId == currentUserId)
+                                {
+                                    <button class="btn-secondary" @onclick="() => OpenEditShares(s)">@Loc["EditShares"]</button>
+                                }
+                                else if (myShare != null)
+                                {
+                                    <button class="btn-secondary" @onclick="() => ShowQr(s.Id)">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:.25rem;"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><line x1="14" y1="14" x2="14" y2="14.01" /><line x1="21" y1="14" x2="21" y2="14.01" /><line x1="14" y1="21" x2="14" y2="21.01" /><line x1="21" y1="21" x2="21" y2="21.01" /></svg>
+                                        @Loc["QrPayment"]
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-row">@Loc["NoSubscriptionsInGroup"]</div>
+            }
+        </section>
+    }
+</div>
+
+@if (showInviteModal)
+{
+    <div class="modal-back" @onclick="() => showInviteModal = false">
+        <div class="modal" @onclick:stopPropagation>
+            <h3>@Loc["InviteMember"]</h3>
+            <div class="field" style="text-align:left; margin: 1rem 0;">
+                <label>@Loc["Email"]</label>
+                <input type="email" @bind="inviteEmail" placeholder="email@email.com" />
+            </div>
+            @if (!string.IsNullOrEmpty(inviteError))
+            {
+                <div class="auth-error"> <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg> @inviteError</div>
+            }
+            <div class="modal__actions">
+                <button class="btn-secondary" @onclick="() => showInviteModal = false">@Loc["Cancel"]</button>
+                <button class="btn-cta" @onclick="DoInvite">@Loc["SendInvite"]</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (editingSubscription != null)
+{
+    <div class="modal-back" @onclick="() => editingSubscription = null">
+        <div class="modal" @onclick:stopPropagation>
+            <h3>@Loc["EditShares"] – @editingSubscription.Name</h3>
+            <div style="text-align:left; margin: 1rem 0;">
+                @foreach (var m in group!.Members.Where(m => m.Status == "Accepted"))
+                {
+                    <div class="field" style="margin-bottom:.75rem;">
+                        <label>@(m.DisplayName ?? m.Email)</label>
+                        <input type="number" min="0" max="100" step="0.01" value="@GetSharePercent(m.Id)"
+                               @onchange="e => SetSharePercent(m.Id, e.Value?.ToString())" />
+                    </div>
+                }
+                <p style="color:var(--tx3); font-size:.8rem;">@string.Format(Loc["TotalAssigned"], editShares.Values.Sum().ToString("0.##"))</p>
+            </div>
+            @if (!string.IsNullOrEmpty(sharesError))
+            {
+                <div class="auth-error">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                    @sharesError
+                </div>
+            }
+            <div class="modal__actions">
+                <button class="btn-secondary" @onclick="() => editingSubscription = null">@Loc["Cancel"]</button>
+                <button class="btn-cta" @onclick="SaveShares">@Loc["SaveChanges"]</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (qrShareSubId.HasValue)
+{
+    <div class="modal-back" @onclick="() => qrShareSubId = null">
+        <div class="modal" @onclick:stopPropagation>
+            <h3>@Loc["QrPayment"]</h3>
+            @if (qrError != null)
+            {
+                <div class="auth-error">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                    @qrError
+                </div>
+            }
+            else
+            {
+                <img src="@qrImageUrl" alt="QR" style="width:250px; height:250px; margin:1rem auto; display:block;" />
+            }
+            <div class="modal__actions">
+                <button class="btn-secondary" @onclick="() => qrShareSubId = null">@Loc["Close"]</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    [Inject] private AuthService Auth { get; set; } = null!;
+    [Inject] private IHttpClientFactory HttpFactory { get; set; } = null!;
+
+    private GroupDetail? group;
+    private bool isLoading = true;
+    private bool isOwner;
+    private Guid? currentUserId;
+    private string? currentUserEmail;
+
+    private bool showInviteModal;
+    private string inviteEmail = "";
+    private string? inviteError;
+
+    private GroupSubscriptionInfo? editingSubscription;
+    private Dictionary<Guid, decimal> editShares = new();
+    private string? sharesError;
+
+    private Guid? qrShareSubId;
+    private string? qrImageUrl;
+    private string? qrError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var session = await Auth.GetSessionAsync();
+        if (session != null)
+        {
+            currentUserId = Guid.Parse(session.UserId);
+            currentUserEmail = session.Email;
+        }
+
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        isLoading = true;
+        group = await Groups.GetGroupDetailAsync(Id);
+        isOwner = group != null && currentUserId == group.OwnerId;
+
+        if (group != null)
+            await Currency.EnsureLoadedAsync(group.Subscriptions.Select(s => s.Currency));
+
+        isLoading = false;
+    }
+
+    private async Task RemoveMember(Guid memberId)
+    {
+        await Groups.RemoveMemberAsync(Id, memberId);
+        await Load();
+    }
+
+    private async Task DoInvite()
+    {
+        if (string.IsNullOrWhiteSpace(inviteEmail))
+        {
+            inviteError = Loc["EnterEmail"];
+            return;
+        }
+
+        var (ok, error) = await Groups.InviteMemberAsync(Id, inviteEmail);
+        if (ok)
+        {
+            showInviteModal = false;
+            inviteEmail = "";
+            inviteError = null;
+            await Load();
+        }
+        else
+        {
+            inviteError = error;
+        }
+    }
+
+    private void OpenEditShares(GroupSubscriptionInfo sub)
+    {
+        editingSubscription = sub;
+        editShares = sub.MemberShares.ToDictionary(ms => ms.GroupMemberId, ms => ms.Percentage);
+        sharesError = null;
+    }
+
+    private decimal GetSharePercent(Guid memberId) => editShares.TryGetValue(memberId, out var v) ? v : 0;
+
+    private void SetSharePercent(Guid memberId, string? value)
+    {
+        if (decimal.TryParse(value, out var pct))
+            editShares[memberId] = pct;
+    }
+
+    private async Task SaveShares()
+    {
+        if (editingSubscription == null) return;
+
+        var total = editShares.Values.Sum();
+        if (total > 100)
+        {
+            sharesError = Loc["SharesExceed100Client"];
+            return;
+        }
+
+        var shares = editShares.Select(kv => (kv.Key, kv.Value)).ToList();
+        var (ok, error) = await Groups.UpdateMemberSharesAsync(editingSubscription.Id, shares);
+
+        if (ok)
+        {
+            editingSubscription = null;
+            await Load();
+        }
+        else
+        {
+            sharesError = error;
+        }
+    }
+
+    private async Task ShowQr(Guid subscriptionId)
+    {
+        qrShareSubId = subscriptionId;
+        qrError = null;
+        qrImageUrl = null;
+
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.GetAsync($"api/subscriptions/{subscriptionId}/group-qr");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            qrError = Loc["OwnerNoBankAccount"];
+            return;
+        }
+
+        var bytes = await response.Content.ReadAsByteArrayAsync();
+        qrImageUrl = $"data:image/png;base64,{Convert.ToBase64String(bytes)}";
+    }
+
+    private string StatusLabel(string status) => status switch
+    {
+        "Pending" => Loc["StatusPending"],
+        "Accepted" => Loc["StatusActive"],
+        "Declined" => Loc["StatusDeclined"],
+        _ => status
+    };
+}

@@ -1,0 +1,109 @@
+﻿@page "/admin/tickets"
+@attribute [Authorize(Roles = "Admin")]
+@using SubTrackerPro.Models
+@using SubTrackerPro.Resources
+@inject IHttpClientFactory HttpFactory
+@inject IStringLocalizer<SharedResources> Loc
+
+<div class="page">
+    <div class="page__header">
+        <div>
+            <h1>@Loc["TicketsTitle"]</h1>
+            <p class="page__sub">@string.Format(Loc["TotalTicketsCount"], tickets.Count)</p>
+        </div>
+        <a href="/admin" class="btn-secondary">@Loc["BackToOverview"]</a>
+    </div>
+
+    <div class="filter-bar">
+        <select @bind="filterCategory" class="filter-select">
+            <option value="">@Loc["AllCategories"]</option>
+            <option value="Bug">@Loc["ReportBug"]</option>
+            <option value="FeatureRequest">@Loc["SuggestImprovement"]</option>
+        </select>
+        <select @bind="filterStatus" class="filter-select">
+            <option value="">@Loc["All"]</option>
+            <option value="New">@Loc["StatusNew"]</option>
+            <option value="InProgress">@Loc["StatusInProgress"]</option>
+            <option value="Resolved">@Loc["StatusResolved"]</option>
+            <option value="Closed">@Loc["StatusClosed"]</option>
+        </select>
+    </div>
+
+    @if (isLoading)
+    {
+        <p style="color:var(--tx2);">@Loc["Loading"]</p>
+    }
+    else
+    {
+        <div class="dash-section">
+            @foreach (var t in filtered)
+            {
+                <div class="event-row" style="align-items:flex-start; flex-wrap:wrap;">
+                    <div class="event-dot" style="background: @StatusColor(t.Status); margin-top:.4rem;"></div>
+                    <div class="event-info" style="flex:1; min-width:280px;">
+                        <span class="event-name">
+                            @t.Subject
+                            <span class="chip" style="margin-left:.5rem; background:@(t.Category == "Bug" ? "rgba(239,68,68,.12)" : "rgba(255,107,53,.12)"); color:@(t.Category == "Bug" ? "#ef4444" : "var(--brand-lite)");">
+                                @(t.Category == "Bug" ? Loc["ReportBug"] : Loc["SuggestImprovement"])
+                            </span>
+                        </span>
+                        <span class="event-cat">
+                            @(t.UserDisplayName ?? t.ContactEmail) · @t.CreatedAt.ToString("d.M.yyyy HH:mm")
+                            @if (!string.IsNullOrEmpty(t.PageUrl))
+                            {
+                                <text> · @t.PageUrl</text>
+                            }
+                        </span>
+                        <p style="color:var(--tx2); font-size:.85rem; margin-top:.5rem; white-space:pre-wrap;">@t.Description</p>
+                    </div>
+                    <select class="filter-select" @onchange="e => ChangeStatus(t, e.Value?.ToString())" value="@t.Status">
+                        <option value="New">@Loc["StatusNew"]</option>
+                        <option value="InProgress">@Loc["StatusInProgress"]</option>
+                        <option value="Resolved">@Loc["StatusResolved"]</option>
+                        <option value="Closed">@Loc["StatusClosed"]</option>
+                    </select>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<TicketItem> tickets = new();
+    private string filterCategory = "";
+    private string filterStatus = "";
+    private bool isLoading = true;
+
+    private IEnumerable<TicketItem> filtered => tickets
+        .Where(t => string.IsNullOrEmpty(filterCategory) || t.Category == filterCategory)
+        .Where(t => string.IsNullOrEmpty(filterStatus) || t.Status == filterStatus);
+
+    protected override async Task OnInitializedAsync() => await LoadTickets();
+
+    private async Task LoadTickets()
+    {
+        isLoading = true;
+        var http = HttpFactory.CreateClient("API");
+        var response = await http.GetAsync("api/admin/tickets");
+        if (response.IsSuccessStatusCode)
+            tickets = await response.Content.ReadFromJsonAsync<List<TicketItem>>() ?? new();
+        isLoading = false;
+    }
+
+    private async Task ChangeStatus(TicketItem ticket, string? newStatus)
+    {
+        if (newStatus == null) return;
+        var http = HttpFactory.CreateClient("API");
+        await http.PutAsJsonAsync($"api/admin/tickets/{ticket.Id}/status", new { status = newStatus });
+        ticket.Status = newStatus;
+    }
+
+    private static string StatusColor(string status) => status switch
+    {
+        "New" => "var(--err)",
+        "InProgress" => "var(--warn)",
+        "Resolved" => "var(--ok)",
+        "Closed" => "var(--tx3)",
+        _ => "var(--tx3)"
+    };
+}

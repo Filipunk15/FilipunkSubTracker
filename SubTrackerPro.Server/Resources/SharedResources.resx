@@ -149,4 +149,12 @@
 	<data name="InvalidTwoFactorCode" xml:space="preserve"><value>Neplatný ověřovací kód.</value></data>
 	<data name="TwoFactorSessionExpired" xml:space="preserve"><value>Relace vypršela, přihlaste se prosím znovu.</value></data>
 	<data name="TwoFactorNotEnabledForUser" xml:space="preserve"><value>Uživatel nemá zapnuté dvoufaktorové ověření.</value></data>
+	<data name="GroupNotFound" xml:space="preserve"><value>Skupina nenalezena.</value></data>
+	<data name="SubscriptionAssignedToGroup" xml:space="preserve"><value>Předplatné bylo přiřazeno do skupiny.</value></data>
+	<data name="SubscriptionNotInGroup" xml:space="preserve"><value>Předplatné není přiřazeno do žádné skupiny.</value></data>
+	<data name="SharesExceed100" xml:space="preserve"><value>Součet podílů nesmí přesáhnout 100 %.</value></data>
+	<data name="InvalidGroupMember" xml:space="preserve"><value>Neplatný člen skupiny.</value></data>
+	<data name="PercentageCannotBeNegative" xml:space="preserve"><value>Podíl nemůže být záporný.</value></data>
+	<data name="SharesUpdated" xml:space="preserve"><value>Podíly byly upraveny.</value></data>
+	<data name="NoShareAssigned" xml:space="preserve"><value>Nemáte přiřazený podíl na tomto předplatném.</value></data>
 </root>

@@ -1,0 +1,54 @@
+﻿@page "/privacy"
+@layout AppMainLayout
+
+<div class="page page--narrow" style="padding: 3rem 1.5rem;">
+    <div class="form-card">
+        <div class="form-grid" style="grid-template-columns: 1fr; padding: 2rem;">
+            <a href="/" style="color:var(--tx3); font-size:.85rem; margin-bottom:1.5rem; display:inline-flex; align-items:center; gap:.375rem; text-decoration:none;">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 12L6 8l4-4" /></svg>
+                Zpět na hlavní stránku
+            </a>
+
+            <h1 style="font-size:1.75rem; margin-bottom:.375rem;">Zásady ochrany osobních údajů</h1>
+            <p style="color:var(--tx3); font-size:.85rem; margin-bottom:2rem;">
+                Verze 1.0, platná od @DateTime.Today.ToString("d.M.yyyy")
+            </p>
+
+            <div style="color:var(--tx2); line-height:1.7; font-size:.95rem;">
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">1. Správce údajů</h2>
+                <p>Provozovatelem aplikace SubTracker Pro a správcem osobních údajů je Filip Lafata. V případě dotazů ohledně zpracování osobních údajů nás kontaktujte na f.lafata@filipunk.cz.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">2. Jaké údaje zpracováváme</h2>
+                <p>V souvislosti s používáním Aplikace zpracováváme následující údaje:</p>
+                <ul style="margin: .5rem 0 .5rem 1.25rem;">
+                    <li>E-mailová adresa a zobrazované jméno (registrace, přihlášení)</li>
+                    <li>Údaje o evidovaných předplatných (název, částka, měna, datum platby, kategorie)</li>
+                    <li>Preference účtu (jazyk, měna, notifikační nastavení)</li>
+                    <li>Bankovní účet (IBAN) – pouze pokud jej dobrovolně vyplníte pro účely QR plateb v rámci sdílení předplatných</li>
+                    <li>Technické údaje o přihlášení (IP adresa, typ prohlížeče) – pro zajištění bezpečnosti účtu</li>
+                </ul>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">3. Účel zpracování</h2>
+                <p>Údaje zpracováváme výhradně za účelem poskytování funkčnosti Aplikace – evidence předplatných, zasílání notifikací o blížících se platbách, umožnění sdílení předplatných mezi uživateli a zajištění bezpečnosti účtu.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">4. Sdílení údajů s třetími stranami</h2>
+                <p>Vaše údaje nesdílíme s třetími stranami za marketingovými účely. Údaje mohou být zpracovávány poskytovateli technické infrastruktury (hosting, e-mailová služba) výhradně za účelem provozu Aplikace.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">5. Doba uchování</h2>
+                <p>Údaje uchováváme po dobu trvání vašeho účtu. Při trvalém smazání účtu jsou veškeré osobní údaje neprodleně a nevratně odstraněny.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">6. Vaše práva</h2>
+                <p>Máte právo na přístup ke svým údajům, jejich opravu, výmaz a přenositelnost. Export všech uložených dat i trvalé smazání účtu můžete provést přímo v nastavení účtu, bez nutnosti nás kontaktovat.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">7. Zabezpečení</h2>
+                <p>Hesla jsou uchovávána výhradně v zahashované podobě. Přístup k účtu lze dodatečně zabezpečit dvoufaktorovým ověřením. Komunikace mezi aplikací a serverem je šifrována.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">8. Cookies a lokální úložiště</h2>
+                <p>Aplikace využívá lokální úložiště prohlížeče (localStorage) pro uchování přihlašovacích tokenů a nastavení. Nepoužíváme sledovací cookies ani nástroje třetích stran pro analytiku či reklamu.</p>
+
+                <h2 style="color:var(--tx1); font-size:1.15rem; margin:1.5rem 0 .75rem;">9. Změny zásad</h2>
+                <p>Tyto zásady můžeme v přiměřeném rozsahu aktualizovat. O podstatných změnách budeme uživatele informovat prostřednictvím Aplikace nebo e-mailem.</p>
+            </div>
+        </div>
+    </div>
+</div>

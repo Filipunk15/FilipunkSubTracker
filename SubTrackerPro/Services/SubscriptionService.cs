@@ -87,5 +87,12 @@ public class SubscriptionService
                   .ToDictionary(g => g.Key, g => g.Sum(s => s.MonthlyEquivalent));
     }
 
+    public async Task<List<GroupSharedSubscription>> GetGroupSharedAsync()
+    {
+        var response = await _http.GetAsync("api/subscriptions/group-shared");
+        if (!response.IsSuccessStatusCode) return new();
+        return await response.Content.ReadFromJsonAsync<List<GroupSharedSubscription>>() ?? new();
+    }
+
     private void InvalidateCache() => _cache = null;
 }

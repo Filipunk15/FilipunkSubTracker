@@ -162,6 +162,47 @@
             </div>
         }
 
+        @if (!isNew)
+        {
+            <div class="form-card" style="margin-top:1.25rem;">
+                <div class="form-grid" style="grid-template-columns: 1fr;">
+                    <h3 style="margin-bottom:.5rem;">@Loc["AssignToGroup"]</h3>
+
+                    @if (myGroups.Any())
+                    {
+                        <div class="field">
+                            <label>@Loc["Group"]</label>
+                            <select @bind="selectedGroupId" class="filter-select" style="width:100%;">
+                                <option value="">@Loc["NoneSelect"]</option>
+                                @foreach (var g in myGroups)
+                                {
+                                    <option value="@g.Id">@g.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(groupAssignError))
+                        {
+                            <div class="auth-error" style="margin-top:1rem;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                                @groupAssignError
+                            </div>
+                        }
+
+                        <button type="button" class="btn-secondary" style="width:fit-content; margin-top:1rem;" @onclick="AssignGroup">
+                            @Loc["Assign"]
+                        </button>
+                    }
+                    else
+                    {
+                        <p style="color:var(--tx3); font-size:.85rem;">
+                            @Loc["NoGroupsToAssign"] <a href="/groups" style="color:var(--brand-lite);">@Loc["CreateGroup"]</a>
+                        </p>
+                    }
+                </div>
+            </div>
+        }
+
     </div>
 </div>
 
@@ -169,6 +210,11 @@
     [Parameter] public Guid Id { get; set; }
     [Inject] private SharingService Sharing { get; set; } = null!;
     [Inject] private CurrencyState CurrencyState { get; set; } = null!;
+    [Inject] private GroupService GroupSvc { get; set; } = null!;
+
+    private List<GroupSummary> myGroups = new();
+    private string selectedGroupId = "";
+    private string? groupAssignError;
 
     private string inviteEmail = "";
     private decimal? invitePercentage;
@@ -205,6 +251,9 @@
             var existing = await Subs.GetByIdAsync(Id);
             if (existing != null) model = existing;
             else Nav.NavigateTo("/subscriptions");
+
+            myGroups = await GroupSvc.GetMyGroupsAsync();
+            if (model.GroupId.HasValue) selectedGroupId = model.GroupId.Value.ToString();
         }
         else
         {
@@ -255,6 +304,26 @@
         else
         {
             inviteError = error;
+        }
+    }
+
+    private async Task AssignGroup()
+    {
+        groupAssignError = null;
+        if (string.IsNullOrEmpty(selectedGroupId))
+        {
+            groupAssignError = Loc["SelectGroup"];
+            return;
+        }
+
+        var (ok, error) = await GroupSvc.AssignToGroupAsync(model.Id, Guid.Parse(selectedGroupId));
+        if (ok)
+        {
+            Nav.NavigateTo($"/groups/{selectedGroupId}");
+        }
+        else
+        {
+            groupAssignError = error;
         }
     }
 }
