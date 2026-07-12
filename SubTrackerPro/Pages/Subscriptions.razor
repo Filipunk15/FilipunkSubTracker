@@ -186,16 +186,16 @@
 
     private string DayLabel(int d) => d switch
     {
-        < 0 => string.Format(Loc["DaysAgo"], Math.Abs(d)),
         0 => Loc["Today"],
         1 => Loc["Tomorrow"],
+        < 0 => string.Format(Loc["DaysAgo"], Math.Abs(d)),
         _ => string.Format(Loc["InDaysShort"], d)
     };
     private string DayChip(int d) => d switch
     {
-        < 0 => "chip--danger",
         0 => "chip--danger",
         1 => "chip--warn",
+        < 0 => "chip--danger",
         _ => ""
     };
 }
