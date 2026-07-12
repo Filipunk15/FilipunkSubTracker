@@ -456,7 +456,6 @@
 	<data name="EnterAuthenticatorCode" xml:space="preserve"><value>Enter the 6-digit code from your authenticator app.</value></data>
 	<data name="RecoveryCode" xml:space="preserve"><value>Recovery code</value></data>
 	<data name="VerificationCode" xml:space="preserve"><value>Verification code</value></data>
-	<data name="Verifying" xml:space="preserve"><value>Verifying...</value></data>
 	<data name="Verify" xml:space="preserve"><value>Verify</value></data>
 	<data name="UseAuthenticatorInstead" xml:space="preserve"><value>Use app code instead</value></data>
 	<data name="UseRecoveryCodeInstead" xml:space="preserve"><value>Use a recovery code</value></data>
