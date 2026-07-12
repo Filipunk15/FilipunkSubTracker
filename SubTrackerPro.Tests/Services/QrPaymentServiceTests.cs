@@ -65,6 +65,39 @@ public class QrPaymentServiceTests
     }
 
     [Fact]
+    public void GeneratePaymentQrCode_MessageWithAsteriskIsSanitizedNotInjected()
+    {
+        // SPAYD uses '*' as its field delimiter with no escape mechanism. A subscription
+        // name like "Foo*AM:0.01*" must not be able to inject a bogus extra "AM" field -
+        // the '*' characters should simply be stripped, producing the same QR as the
+        // message with those characters removed outright.
+        var withAsterisks = _service.GeneratePaymentQrCode("CZ6508000000192000145399", 199.99m, "CZK", "Foo*AM:0.01*");
+        var starsStripped = _service.GeneratePaymentQrCode("CZ6508000000192000145399", 199.99m, "CZK", "FooAM:0.01");
+
+        Assert.Equal(starsStripped, withAsterisks);
+    }
+
+    [Fact]
+    public void GeneratePaymentQrCode_MessageWithAsterisk_DiffersFromUnsanitizedMessage()
+    {
+        // Sanity check that the asterisk actually gets removed (i.e. the sanitizer is
+        // doing something), not just that two equally-mangled strings happen to match.
+        var sanitized = _service.GeneratePaymentQrCode("CZ6508000000192000145399", 199.99m, "CZK", "Foo*Bar");
+        var withoutInjectionAttempt = _service.GeneratePaymentQrCode("CZ6508000000192000145399", 199.99m, "CZK", "Foo Bar");
+
+        Assert.NotEqual(withoutInjectionAttempt, sanitized); // "Foo*Bar" -> "FooBar", not "Foo Bar"
+    }
+
+    [Fact]
+    public void GeneratePaymentQrCode_VariableSymbolWithAsteriskIsSanitized()
+    {
+        var withAsterisk = _service.GeneratePaymentQrCode("CZ6508000000192000145399", 10m, "CZK", "Test", "123*456");
+        var stripped = _service.GeneratePaymentQrCode("CZ6508000000192000145399", 10m, "CZK", "Test", "123456");
+
+        Assert.Equal(stripped, withAsterisk);
+    }
+
+    [Fact]
     public void GenerateTotpQrCode_ReturnsValidPng()
     {
         var bytes = _service.GenerateTotpQrCode("otpauth://totp/SubTrackerPro:user@example.com?secret=ABC123&issuer=SubTrackerPro&digits=6");

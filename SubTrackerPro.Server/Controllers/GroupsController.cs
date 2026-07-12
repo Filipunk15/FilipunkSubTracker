@@ -215,19 +215,12 @@ public class GroupsController : ControllerBase
         var isSelf = member.UserId == CurrentUserId;
         if (group.OwnerId != CurrentUserId && !isSelf) return Forbid();
 
-        // Podíl odcházejícího člena spadne na vlastníka příslušného předplatného
+        // Vlastníkův podíl se nikde neukládá explicitně – je to zbytek do 100 %
+        // (sub.Amount - součet explicitních SubscriptionMemberShares). Smazáním
+        // podílu odcházejícího člena se tak jeho část automaticky "vrátí" vlastníkovi.
         var shares = await _db.SubscriptionMemberShares
-            .Include(s => s.Subscription)
             .Where(s => s.GroupMemberId == memberId)
             .ToListAsync();
-
-        foreach (var share in shares)
-        {
-            var ownerShare = await _db.SubscriptionMemberShares
-                .FirstOrDefaultAsync(s => s.SubscriptionId == share.SubscriptionId &&
-                                           s.GroupMember.UserId == share.Subscription.UserId);
-            // Vlastník předplatného nemusí mít vlastní GroupMember záznam – necháme řešit na klientovi/přepočtem níž
-        }
 
         var affectedSubscriptionIds = shares.Select(s => s.SubscriptionId).Distinct().ToList();
         _db.SubscriptionMemberShares.RemoveRange(shares);
