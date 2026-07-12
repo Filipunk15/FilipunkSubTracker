@@ -18,26 +18,7 @@
     {
         <p style="color:var(--tx2);">@Loc["Loading"]</p>
     }
-    else if (groups.Any())
-    {
-        <div class="sub-grid">
-            @foreach (var g in groups)
-            {
-                <div class="scard" style="--c: #ff6b35; cursor:pointer;" @onclick="() => GoToGroup(g.Id)">
-                    <div class="scard__stripe"></div>
-                    <div class="scard__top">
-                        <div class="scard__name">@g.Name</div>
-                        @if (g.IsOwner)
-                        {
-                            <div class="scard__cat">@Loc["YouAreOwner"]</div>
-                        }
-                    </div>
-                    <div class="scard__desc">@string.Format(Loc["MembersCount"], g.MemberCount)</div>
-                </div>
-            }
-        </div>
-    }
-    else
+    else if (!groups.Any())
     {
         <div class="empty-state">
             <div class="empty-icon">
@@ -47,6 +28,60 @@
             <p>@Loc["NoGroupsHint"]</p>
             <button class="btn-cta btn-cta--sm" @onclick="() => showCreateModal = true">+ @Loc["CreateGroup"]</button>
         </div>
+    }
+    else
+    {
+        @if (pendingInvites.Any())
+        {
+            <section class="dash-section" style="margin-bottom:1.5rem;">
+                <div class="dash-section__hd dash-section__hd--danger">
+                    <span>@Loc["PendingGroupInvites"]</span>
+                    <span class="section-count">@pendingInvites.Count()</span>
+                </div>
+                <div class="event-list">
+                    @foreach (var g in pendingInvites)
+                    {
+                        <div class="event-row">
+                            <div class="event-dot" style="background: var(--warn)"></div>
+                            <div class="event-info">
+                                <span class="event-name">@g.Name</span>
+                                <span class="event-cat">@string.Format(Loc["MembersCount"], g.MemberCount)</span>
+                            </div>
+                            <div class="scard__actions">
+                                <button class="btn-cta btn-cta--sm" @onclick="() => RespondInvite(g.Id, true)">@Loc["Accept"]</button>
+                                <button class="btn-secondary" @onclick="() => RespondInvite(g.Id, false)">@Loc["Decline"]</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (activeGroups.Any())
+        {
+            <div class="sub-grid">
+                @foreach (var g in activeGroups)
+                {
+                    <div class="scard" style="--c: #ff6b35; cursor:pointer;" @onclick="() => GoToGroup(g.Id)">
+                        <div class="scard__stripe"></div>
+                        <div class="scard__top">
+                            <div class="scard__name">@g.Name</div>
+                            @if (g.IsOwner)
+                            {
+                                <div class="scard__cat">@Loc["YouAreOwner"]</div>
+                            }
+                        </div>
+                        <div class="scard__desc">@string.Format(Loc["MembersCount"], g.MemberCount)</div>
+                        @if (g.IsOwner)
+                        {
+                            <div class="scard__actions">
+                                <button class="btn-secondary" @onclick="() => RequestDelete(g)" @onclick:stopPropagation>@Loc["DeleteGroup"]</button>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
     }
 </div>
 
@@ -74,12 +109,39 @@
     </div>
 }
 
+@if (groupToDelete != null)
+{
+    <div class="modal-back" @onclick="() => groupToDelete = null">
+        <div class="modal" @onclick:stopPropagation>
+            <h3>@Loc["DeleteGroup"]</h3>
+            <p>@string.Format(Loc["DeleteGroupConfirm"], groupToDelete.Name)</p>
+            @if (!string.IsNullOrEmpty(deleteError))
+            {
+                <div class="auth-error">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px; margin-right:.375rem;"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                    @deleteError
+                </div>
+            }
+            <div class="modal__actions">
+                <button class="btn-secondary" @onclick="() => groupToDelete = null">@Loc["Cancel"]</button>
+                <button class="btn-cta" @onclick="DoDeleteGroup" disabled="@isDeleting">@Loc["Delete"]</button>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     private List<GroupSummary> groups = new();
     private bool isLoading = true;
     private bool showCreateModal;
     private string newGroupName = "";
     private string? createError;
+    private IEnumerable<GroupSummary> pendingInvites => groups.Where(g => g.MyStatus == "Pending");
+    private IEnumerable<GroupSummary> activeGroups => groups.Where(g => g.MyStatus != "Pending");
+
+    private GroupSummary? groupToDelete;
+    private string? deleteError;
+    private bool isDeleting;
 
     private void GoToGroup(Guid id) => Nav.NavigateTo($"/groups/{id}");
 
@@ -108,6 +170,37 @@
         else
         {
             createError = error;
+        }
+    }
+
+    private async Task RespondInvite(Guid groupId, bool accept)
+    {
+        await GroupSvc.RespondToInviteAsync(groupId, accept);
+        await Load();
+    }
+
+    private void RequestDelete(GroupSummary g)
+    {
+        groupToDelete = g;
+        deleteError = null;
+    }
+
+    private async Task DoDeleteGroup()
+    {
+        if (groupToDelete == null) return;
+
+        isDeleting = true;
+        var (ok, error) = await GroupSvc.DeleteGroupAsync(groupToDelete.Id);
+        isDeleting = false;
+
+        if (ok)
+        {
+            groupToDelete = null;
+            await Load();
+        }
+        else
+        {
+            deleteError = error;
         }
     }
 }

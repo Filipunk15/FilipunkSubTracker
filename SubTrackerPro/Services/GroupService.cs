@@ -94,6 +94,13 @@ public class GroupService
         }
     }
 
+    public async Task<(bool Ok, string? Error)> DeleteGroupAsync(Guid groupId)
+    {
+        var response = await _http.DeleteAsync($"api/groups/{groupId}");
+        if (response.IsSuccessStatusCode) return (true, null);
+        return (false, await SafeReadError(response));
+    }
+
     private class CreateGroupResult { public Guid Id { get; set; } }
     private class ErrorDto { public string? Error { get; set; } }
 }

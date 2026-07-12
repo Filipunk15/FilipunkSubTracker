@@ -65,7 +65,21 @@ public class GroupsController : ControllerBase
         foreach (var g in groups)
         {
             var memberCount = await _db.GroupMembers.CountAsync(m => m.GroupId == g.Id && m.Status == GroupMemberStatus.Accepted);
-            result.Add(new { g.Id, g.Name, isOwner = g.OwnerId == CurrentUserId, memberCount });
+            var isOwner = g.OwnerId == CurrentUserId;
+
+            string myStatus;
+            if (isOwner)
+            {
+                myStatus = "Owner";
+            }
+            else
+            {
+                var myMembership = await _db.GroupMembers
+                    .FirstOrDefaultAsync(m => m.GroupId == g.Id && (m.UserId == CurrentUserId || m.InvitedEmail == user!.Email));
+                myStatus = myMembership?.Status.ToString() ?? "Unknown";
+            }
+
+            result.Add(new { id = g.Id, name = g.Name, isOwner, memberCount, myStatus });
         }
 
         return Ok(result);
@@ -233,5 +247,53 @@ public class GroupsController : ControllerBase
         }
 
         return Ok(new { affectedSubscriptionIds });
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteGroup(Guid id)
+    {
+        var group = await _db.Groups
+            .Include(g => g.Members).ThenInclude(m => m.User)
+            .FirstOrDefaultAsync(g => g.Id == id);
+
+        if (group == null) return NotFound();
+        if (group.OwnerId != CurrentUserId) return Forbid();
+
+        // Odvázat předplatná od skupiny (nemažeme je)
+        var subscriptions = await _db.Subscriptions
+            .Where(s => s.GroupId == id)
+            .ToListAsync();
+
+        foreach (var sub in subscriptions)
+        {
+            sub.GroupId = null;
+        }
+
+        // Smazat sdílené podíly navázané na členy této skupiny
+        var memberIds = group.Members.Select(m => m.Id).ToList();
+        var shares = await _db.SubscriptionMemberShares
+            .Where(s => memberIds.Contains(s.GroupMemberId))
+            .ToListAsync();
+        _db.SubscriptionMemberShares.RemoveRange(shares);
+
+        // Notifikace přijatým členům (kromě vlastníka), než skupinu smažeme
+        var acceptedMembers = group.Members
+            .Where(m => m.Status == GroupMemberStatus.Accepted)
+            .ToList();
+
+        _db.GroupMembers.RemoveRange(group.Members);
+        _db.Groups.Remove(group);
+        await _db.SaveChangesAsync();
+
+        foreach (var m in acceptedMembers)
+        {
+            var lang = m.User?.PreferredLanguage ?? "cs";
+            var (subject, body) = EmailTemplates.GroupDeleted(lang, group.Name);
+            await _emailService.SendEmailAsync(m.InvitedEmail, subject, body);
+        }
+
+        _logger.LogInformation("Skupina {GroupId} smazána uživatelem {UserId}", id, CurrentUserId);
+
+        return Ok();
     }
 }

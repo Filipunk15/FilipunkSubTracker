@@ -477,4 +477,7 @@
 	<data name="SelectGroup" xml:space="preserve"><value>Vyberte skupinu.</value></data>
 	<data name="SharedInGroups" xml:space="preserve"><value>Sdíleno ve skupinách</value></data>
 	<data name="SharedInGroup" xml:space="preserve"><value>Sdíleno ve skupině</value></data>
+	<data name="PendingGroupInvites" xml:space="preserve"><value>Čekající pozvánky do skupin</value></data>
+	<data name="DeleteGroup" xml:space="preserve"><value>Smazat skupinu</value></data>
+	<data name="DeleteGroupConfirm" xml:space="preserve"><value>Opravdu smazat skupinu „{0}"? Všichni členové budou odebráni a sdílená předplatná budou od skupiny odpojena. Tuto akci nelze vzít zpět.</value></data>
 </root>

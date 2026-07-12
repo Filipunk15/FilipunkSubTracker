@@ -1,15 +1,17 @@
+using System.Text;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Serilog;
+using Serilog.Formatting.Compact;
 using SubTrackerPro.Server.Data;
 using SubTrackerPro.Server.Entities;
 using SubTrackerPro.Server.Entities.Configuration;
 using SubTrackerPro.Server.Entities.Interfaces;
 using SubTrackerPro.Server.Services;
-using System.Text;
-using Serilog;
-using Serilog.Formatting.Compact;
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
@@ -64,6 +66,28 @@ builder.Services.AddControllers()
     {
         options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
     });
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddPolicy("auth", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = 5,
+                QueueLimit = 0
+            }));
+
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        context.HttpContext.Response.ContentType = "application/json";
+        await context.HttpContext.Response.WriteAsync(
+            "{\"error\":\"Příliš mnoho pokusů. Zkuste to prosím za chvíli znovu.\"}", token);
+    };
+});
+
 builder.Services.AddLocalization();
 
 builder.Services.Configure<SmtpConfiguration>(builder.Configuration.GetSection("Smtp"));
@@ -100,6 +124,8 @@ app.UseCors();
 
 if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
+
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

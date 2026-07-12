@@ -1,7 +1,10 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
 using SubTrackerPro.Server.Data;
@@ -11,13 +14,12 @@ using SubTrackerPro.Server.Entities.Interfaces;
 using SubTrackerPro.Server.Entities.Services;
 using SubTrackerPro.Server.Resources;
 using SubTrackerPro.Server.Services;
-using System.Security.Claims;
-using Microsoft.Extensions.Caching.Memory;
 
 namespace SubTrackerPro.Server.Controllers;
 
 [ApiController]
 [Route("api/auth")]
+[EnableRateLimiting("auth")]
 public class AuthController : ControllerBase
 {
     private readonly JwtService _jwt;
@@ -346,16 +348,29 @@ public class AuthController : ControllerBase
 
     private async Task<AuthResponse> BuildResponseAsync(ApplicationUser user)
     {
+        var currentUserAgent = Request.Headers.UserAgent.ToString();
+        var currentIp = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+        var isKnownDevice = await _db.RefreshTokens
+            .AnyAsync(r => r.UserId == user.Id && r.UserAgent == currentUserAgent);
+
         var refreshToken = new RefreshToken
         {
             Token = _jwt.GenerateRefreshToken(),
             UserId = user.Id,
             ExpiresAt = DateTime.UtcNow.AddDays(30),
-            IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
-            UserAgent = Request.Headers.UserAgent.ToString()
+            IpAddress = currentIp,
+            UserAgent = currentUserAgent
         };
         _db.RefreshTokens.Add(refreshToken);
         await _db.SaveChangesAsync();
+
+        if (!isKnownDevice)
+        {
+            var (subject, body) = EmailTemplates.NewDeviceLogin(user.PreferredLanguage, user.DisplayName, currentIp, currentUserAgent);
+            await _emailService.SendEmailAsync(user.Email!, subject, body);
+            _logger.LogWarning("Přihlášení z nového zařízení: {Email} ({UserAgent})", user.Email, currentUserAgent);
+        }
 
         var roles = await _userManager.GetRolesAsync(user);
 

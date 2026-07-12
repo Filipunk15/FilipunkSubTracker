@@ -86,5 +86,22 @@
                    $"{memberEmail} left the group <strong>{groupName}</strong>. Their share of shared subscriptions has been reassigned to the owner, who may redistribute it.")
                 : ($"{memberEmail} opustil(a) skupinu {groupName}",
                    $"{memberEmail} opustil(a) skupinu <strong>{groupName}</strong>. Jeho/její podíl na sdílených předplatných byl přesunut na vlastníka, který jej může znovu rozdělit.");
+
+        public static (string Subject, string Body) GroupDeleted(string lang, string groupName) =>
+    lang == "en"
+        ? ($"Group deleted: {groupName}",
+           $"Hello,<br><br>The group <strong>{groupName}</strong> has been deleted by its owner. " +
+           $"Any subscriptions shared within the group are no longer linked to it.")
+        : ($"Skupina byla smazána: {groupName}",
+           $"Dobrý den,<br><br>Skupina <strong>{groupName}</strong> byla smazána jejím vlastníkem. " +
+           $"Předplatná sdílená v této skupině k ní již nejsou navázána.");
+
+        public static (string Subject, string Body) NewDeviceLogin(string lang, string displayName, string? ipAddress, string? userAgent) =>
+    lang == "en"
+        ? ("New sign-in to your account",
+           $"Hello {displayName},<br><br>Your account was just accessed from a new device.<br>IP: {ipAddress}<br>Device: {userAgent}<br><br>If this wasn't you, please change your password immediately and review your active sessions.")
+        : ("Nové přihlášení k vašemu účtu",
+           $"Dobrý den {displayName},<br><br>K vašemu účtu se právě přihlásilo nové zařízení.<br>IP adresa: {ipAddress}<br>Zařízení: {userAgent}<br><br>Pokud jste to nebyli vy, ihned si změňte heslo a zkontrolujte aktivní přihlášení.");
+
     }
 }

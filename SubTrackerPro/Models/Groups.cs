@@ -6,6 +6,7 @@ public class GroupSummary
     public string Name { get; set; } = "";
     public bool IsOwner { get; set; }
     public int MemberCount { get; set; }
+    public string MyStatus { get; set; } = "";
 }
 
 public class GroupDetail
