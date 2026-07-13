@@ -12,13 +12,16 @@ public class QrPaymentService : IQrPaymentService
 {
     public byte[] GeneratePaymentQrCode(string iban, decimal amount, string currency, string message, string? variableSymbol = null)
     {
-        var cleanIban = iban.Replace(" ", "").ToUpper();
-        var safeMessage = message.Length > 60 ? message[..60] : message;
+        var cleanIban = SanitizeSpaydField(iban.Replace(" ", "")).ToUpper();
+        var safeCurrency = SanitizeSpaydField(currency).ToUpper();
+        var safeMessage = SanitizeSpaydField(message);
+        if (safeMessage.Length > 60)
+            safeMessage = safeMessage[..60];
 
-        var spayd = $"SPD*1.0*ACC:{cleanIban}*AM:{amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}*CC:{currency.ToUpper()}*MSG:{safeMessage}";
+        var spayd = $"SPD*1.0*ACC:{cleanIban}*AM:{amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}*CC:{safeCurrency}*MSG:{safeMessage}";
 
         if (!string.IsNullOrEmpty(variableSymbol))
-            spayd += $"*X-VS:{variableSymbol}";
+            spayd += $"*X-VS:{SanitizeSpaydField(variableSymbol)}";
 
         using var qrGenerator = new QRCodeGenerator();
         using var qrData = qrGenerator.CreateQrCode(spayd, QRCodeGenerator.ECCLevel.M);
@@ -26,6 +29,15 @@ public class QrPaymentService : IQrPaymentService
 
         return qrCode.GetGraphic(10);
     }
+
+    /// <summary>
+    /// SPAYD (Czech "QR platba") uses '*' as the field delimiter and has no escape
+    /// mechanism, so any '*' or '+' let through from user-controlled fields (e.g. a
+    /// subscription name) could inject extra SPAYD fields and alter the amount/account
+    /// shown to whoever scans the code.
+    /// </summary>
+    private static string SanitizeSpaydField(string value) =>
+        value.Replace("*", "").Replace("+", "");
 
     public byte[] GenerateTotpQrCode(string otpauthUri)
     {

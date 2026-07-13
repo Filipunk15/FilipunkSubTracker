@@ -130,17 +130,17 @@
         }
     }
 
-    private string GetPwClass() => password.Length switch
+    private string GetPwClass()
     {
-        < 6 => "pw-strength__bar--weak",
-        < 10 => "pw-strength__bar--ok",
-        _ => "pw-strength__bar--strong"
-    };
+        if (password.Length < 6) return "pw-strength__bar--weak";
+        if (password.Length < 10) return "pw-strength__bar--ok";
+        return "pw-strength__bar--strong";
+    }
 
-    private string GetPwLabel() => password.Length switch
+    private string GetPwLabel()
     {
-        < 6 => Loc["PasswordWeak"],
-        < 10 => Loc["PasswordOk"],
-        _ => Loc["PasswordStrong"]
-    };
+        if (password.Length < 6) return Loc["PasswordWeak"];
+        if (password.Length < 10) return Loc["PasswordOk"];
+        return Loc["PasswordStrong"];
+    }
 }

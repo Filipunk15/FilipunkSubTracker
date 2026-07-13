@@ -125,7 +125,10 @@ app.UseCors();
 
 if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
+else
+    app.UseHsts();
 
+app.UseHttpsRedirection();
 app.UseRateLimiter();
 
 app.UseAuthentication();

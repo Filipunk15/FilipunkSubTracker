@@ -137,9 +137,9 @@ public class AdminController : ControllerBase
                 var root = doc.RootElement;
                 return new
                 {
-                    Timestamp = root.TryGetProperty("@t", out var t) ? t.GetString() : "",
-                    Level = root.TryGetProperty("@l", out var l) ? l.GetString() : "Information",
-                    Message = root.TryGetProperty("@m", out var m) ? m.GetString() : line
+                    Timestamp = (root.TryGetProperty("@t", out var t) ? t.GetString() : "") ?? "",
+                    Level = (root.TryGetProperty("@l", out var l) ? l.GetString() : "Information") ?? "Information",
+                    Message = (root.TryGetProperty("@m", out var m) ? m.GetString() : line) ?? line
                 };
             }
             catch

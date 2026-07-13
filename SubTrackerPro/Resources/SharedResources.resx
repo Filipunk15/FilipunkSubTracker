@@ -388,7 +388,6 @@
 	<data name="EnterAuthenticatorCode" xml:space="preserve"><value>Zadejte 6místný kód z autentikátor aplikace.</value></data>
 	<data name="RecoveryCode" xml:space="preserve"><value>Recovery kód</value></data>
 	<data name="VerificationCode" xml:space="preserve"><value>Ověřovací kód</value></data>
-	<data name="Verifying" xml:space="preserve"><value>Ověřuji...</value></data>
 	<data name="Verify" xml:space="preserve"><value>Ověřit</value></data>
 	<data name="UseAuthenticatorInstead" xml:space="preserve"><value>Použít kód z aplikace</value></data>
 	<data name="UseRecoveryCodeInstead" xml:space="preserve"><value>Použít recovery kód</value></data>

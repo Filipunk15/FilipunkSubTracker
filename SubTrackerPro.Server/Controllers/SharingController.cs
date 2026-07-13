@@ -114,7 +114,7 @@ public class SharingController : ControllerBase
             .Where(s => s.InvitedUserId == CurrentUserId || s.InvitedEmail == user!.Email)
             .ToListAsync();
 
-        var result = await BuildShareResponsesAsync(shares);
+        var result = BuildShareResponses(shares);
         return Ok(result);
     }
 
@@ -127,7 +127,7 @@ public class SharingController : ControllerBase
             .Where(s => s.Subscription.UserId == CurrentUserId)
             .ToListAsync();
 
-        var result = await BuildShareResponsesAsync(shares);
+        var result = BuildShareResponses(shares);
         return Ok(result);
     }
 
@@ -201,7 +201,7 @@ public class SharingController : ControllerBase
         return File(qrBytes, "image/png");
     }
 
-    private async Task<List<ShareResponse>> BuildShareResponsesAsync(List<SubscriptionShare> shares)
+    private static List<ShareResponse> BuildShareResponses(List<SubscriptionShare> shares)
     {
         var result = new List<ShareResponse>();
 
