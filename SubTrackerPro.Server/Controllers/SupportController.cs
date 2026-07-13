@@ -8,6 +8,7 @@ using SubTrackerPro.Server.Entities;
 using SubTrackerPro.Server.Entities.Configuration;
 using SubTrackerPro.Server.Entities.Interfaces;
 using SubTrackerPro.Server.Entities.Services;
+using SubTrackerPro.Server.Services;
 
 namespace SubTrackerPro.Server.Controllers;
 
@@ -20,13 +21,15 @@ public class SupportController : ControllerBase
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IEmailService _emailService;
     private readonly ILogger<SupportController> _logger;
+    private readonly IGitHubService _gitService;
 
-    public SupportController(AppDbContext db, UserManager<ApplicationUser> userManager, IEmailService emailService, ILogger<SupportController> logger)
+    public SupportController(AppDbContext db, UserManager<ApplicationUser> userManager, IEmailService emailService, ILogger<SupportController> logger, IGitHubService gitService)
     {
         _db = db;
         _userManager = userManager;
         _emailService = emailService;
         _logger = logger;
+        _gitService = gitService;
     }
 
     [HttpPost]
@@ -62,6 +65,14 @@ public class SupportController : ControllerBase
         {
             if (!string.IsNullOrEmpty(admin.Email))
                 await _emailService.SendEmailAsync(admin.Email, subject, body);
+        }
+
+        if (ticket.Category == TicketCategory.Bug)
+        {
+                await _gitService.CreateIssueAsync(
+                $"[Bug] {ticket.Subject}",
+                $"**Nahlásil:** {ticket.ContactEmail}\n**Stránka:** {ticket.PageUrl}\n\n{ticket.Description}",
+                new List<string> { "bug" });
         }
 
         return Ok(new { message = "Děkujeme, váš podnět byl odeslán." });
