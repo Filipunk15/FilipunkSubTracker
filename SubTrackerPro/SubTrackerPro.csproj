@@ -7,6 +7,7 @@
 		<ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
 		<RootNamespace>SubTrackerPro</RootNamespace>
 		<BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
+		<UserSecretsId>4013316f-8f40-4523-bb42-8012eb7dd79c</UserSecretsId>
 	</PropertyGroup>
 
   <ItemGroup>

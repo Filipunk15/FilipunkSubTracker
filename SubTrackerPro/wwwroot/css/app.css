@@ -1595,9 +1595,9 @@ button { font-family: inherit; }
     .features { padding: 3rem 1.25rem; }
     .features-grid { grid-template-columns: 1fr; }
     .landing-footer { flex-direction: column; gap: .5rem; text-align: center; }
-    .topnav__links a { padding: .35rem .5rem; font-size: .8rem; }
     .user-name { display: none; }
-    .app-content { padding: 1.25rem .875rem 4rem; }
+    .app-content { padding: 1.25rem .875rem calc(5rem + env(safe-area-inset-bottom)); }
+    .app-shell .app-footer { display: none; }
     .kpi-grid { grid-template-columns: repeat(2,1fr); gap: .625rem; }
     .kpi-value { font-size: 1.4rem; }
     .sub-grid { grid-template-columns: 1fr; }
@@ -1617,9 +1617,14 @@ button { font-family: inherit; }
     }
 }
 
+@media (max-width: 720px) {
+    .support-fab {
+        bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+}
+
 @media (max-width: 640px) {
     .support-fab {
-        bottom: 1rem;
         right: 1rem;
         width: 46px;
         height: 46px;
