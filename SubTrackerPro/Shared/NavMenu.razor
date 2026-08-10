@@ -11,9 +11,26 @@
             <span>SubTracker<em>Pro</em></span>
         </a>
         <div class="topnav__links">
-            <NavLink href="/dashboard" Match="NavLinkMatch.All">@Loc["DashboardTitle"]</NavLink>
-            <NavLink href="/subscriptions">@Loc["SubscriptionsTitle"]</NavLink>
-            <NavLink href="/add">+ @Loc["Add"]</NavLink>
+            <NavLink href="/dashboard" Match="NavLinkMatch.All">
+                <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M2 7.5L8 2l6 5.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M3.5 6.5V13.5a.5.5 0 00.5.5h3v-4h2v4h3a.5.5 0 00.5-.5V6.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>@Loc["DashboardTitle"]</span>
+            </NavLink>
+            <NavLink href="/subscriptions">
+                <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="2" y="2.5" width="12" height="3.5" rx="1" />
+                    <rect x="2" y="10" width="12" height="3.5" rx="1" />
+                </svg>
+                <span>@Loc["SubscriptionsTitle"]</span>
+            </NavLink>
+            <NavLink href="/add">
+                <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M8 2.5v11M2.5 8h11" stroke-linecap="round" />
+                </svg>
+                <span>@Loc["Add"]</span>
+            </NavLink>
         </div>
     </div>
 
