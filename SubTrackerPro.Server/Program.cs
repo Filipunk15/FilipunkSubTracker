@@ -60,6 +60,7 @@ builder.Services.AddHttpClient<IExchangeRateService, ExchangeRateService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<IQrPaymentService, QrPaymentService>();
+builder.Services.AddHttpClient<IGitHubService, GitHubService>();
 builder.Services.AddHostedService<SubscriptionNotificationService>();
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
